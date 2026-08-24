@@ -1,5 +1,14 @@
 import type { CSSProperties } from "react";
 
+// This is the STOREFRONT design system — a separate, intentionally
+// different-looking one lives at app/admin/theme.ts (dark-purple admin
+// dashboard vs. this cream/gold consumer site). They share several key
+// NAMES (colors.ink, colors.gold, colors.border, ...) with deliberately
+// different VALUES — do not copy a component between app/storefront/ and
+// app/admin/ without re-checking every color it references resolves to
+// what you actually want in the new location. There's no real shared
+// palette to factor out here; the overlap is coincidental key naming
+// between two genuinely distinct visual systems, not duplication.
 export const colors = {
   bg: "#FBF6EE",
   ink: "#2A2118",

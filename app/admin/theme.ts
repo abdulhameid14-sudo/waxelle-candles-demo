@@ -1,5 +1,13 @@
 import type { CSSProperties } from "react";
 
+// This is the ADMIN design system — a separate, intentionally
+// different-looking one lives at app/storefront/theme.ts (cream/gold
+// consumer site vs. this dark-purple admin dashboard). See the comment
+// there for why these aren't consolidated: several key NAMES overlap
+// (colors.ink, colors.gold, colors.border, ...) with deliberately
+// different VALUES, and there's no real shared palette underneath —
+// don't copy a component between app/admin/ and app/storefront/ without
+// re-checking every color it references.
 export const colors = {
   bg: "#F7F3EC",
   ink: "#1E1A2E",
