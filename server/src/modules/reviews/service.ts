@@ -1,5 +1,6 @@
 import { ApiError, type Pagination } from "../../shared/http.js";
 import { prisma } from "../../shared/prisma.js";
+import { storage } from "../../shared/storage.js";
 import { writeAuditLog } from "../../shared/audit.js";
 import { enqueueReviewApprovedEmail } from "../../jobs/queue.js";
 
@@ -86,11 +87,19 @@ export async function listAdminReviews(opts: { status?: "pending" | "approved" |
       orderBy: { createdAt: "asc" },
       skip: opts.pagination.skip,
       take: opts.pagination.take,
-      include: { product: { select: { name: true, slug: true } } },
+      include: {
+        product: { select: { name: true, slug: true, images: { orderBy: { position: "asc" }, take: 1, select: { storageKey: true } } } },
+      },
     }),
     prisma.review.count({ where }),
   ]);
-  return { rows, total };
+  return {
+    rows: rows.map((r) => ({
+      ...r,
+      product: { name: r.product.name, slug: r.product.slug, image: r.product.images[0] ? storage.url(r.product.images[0].storageKey) : null },
+    })),
+    total,
+  };
 }
 
 export async function moderateReview(adminUserId: string, id: string, decision: "approve" | "reject") {

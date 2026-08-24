@@ -283,7 +283,7 @@ export interface AdminReview {
   body: string;
   status: string;
   createdAt: string;
-  product: { name: string; slug: string };
+  product: { name: string; slug: string; image: string | null };
 }
 
 export const adminReviews = (params: { status?: string; page?: number; per_page?: number } = {}) => {

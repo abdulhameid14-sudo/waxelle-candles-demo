@@ -53,7 +53,7 @@ export function ReviewsSection() {
       {reviews.map((r) => (
         <div key={r.id} className="wx-card-row" style={{ display: "flex", gap: 20, background: "#fff", border: `1px solid ${colors.border}`, padding: "22px 24px", opacity: busyId === r.id ? 0.6 : 1 }}>
           <div style={{ position: "relative", width: 76, height: 76, background: colors.borderLight, overflow: "hidden", flexShrink: 0 }}>
-            <CoverImage src={null} alt={r.product.name} />
+            <CoverImage src={r.product.image} alt={r.product.name} />
           </div>
           <div style={{ display: "flex", flexDirection: "column", gap: 7, flex: 1 }}>
             <div style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
