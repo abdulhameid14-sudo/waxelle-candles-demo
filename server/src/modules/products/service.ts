@@ -2,7 +2,7 @@ import type { Product, ProductImage, ProductVariant } from "@prisma/client";
 import { ApiError } from "../../shared/http.js";
 import type { Pagination } from "../../shared/http.js";
 import { prisma } from "../../shared/prisma.js";
-import { storage } from "../../shared/storage.js";
+import { ALLOWED_IMAGE_TYPES, storage } from "../../shared/storage.js";
 import { pickChanged, writeAuditLog } from "../../shared/audit.js";
 
 type ProductWithMedia = Product & { images: ProductImage[]; variants: ProductVariant[] };
@@ -190,6 +190,9 @@ export async function addProductImage(
 ) {
   const product = await prisma.product.findUnique({ where: { id: productId }, include: { images: true } });
   if (!product) throw ApiError.notFound();
+  if (!(ALLOWED_IMAGE_TYPES as readonly string[]).includes(file.mimetype)) {
+    throw ApiError.badRequest(`Unsupported file type "${file.mimetype}" — upload a JPEG, PNG, WebP, or GIF image.`);
+  }
   const key = await storage.put(file.buffer, { filename: file.filename, contentType: file.mimetype });
   const image = await prisma.productImage.create({
     data: { productId, storageKey: key, alt: product.name, position: product.images.length },

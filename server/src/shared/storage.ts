@@ -26,8 +26,12 @@ class LocalDiskStorage implements StorageProvider {
   async put(buffer: Buffer, opts: { filename: string; contentType: string }): Promise<string> {
     await mkdir(this.dir, { recursive: true });
     const hash = createHash("sha256").update(buffer).digest("hex").slice(0, 16);
-    const ext = path.extname(opts.filename) || extensionFor(opts.contentType);
-    const key = `${hash}${ext}`;
+    // The stored extension (which determines the Content-Type this file is
+    // later served with) is derived ONLY from the validated content type,
+    // never from the client-supplied filename — a client that lies about
+    // its filename (e.g. "evil.html" with contentType: image/jpeg) must
+    // still be stored and served as the type it actually validated as.
+    const key = `${hash}${extensionFor(opts.contentType)}`;
     await writeFile(path.join(this.dir, key), buffer);
     return key;
   }
@@ -37,9 +41,12 @@ class LocalDiskStorage implements StorageProvider {
   }
 }
 
+export const ALLOWED_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif"] as const;
+
 function extensionFor(contentType: string): string {
   if (contentType === "image/png") return ".png";
   if (contentType === "image/webp") return ".webp";
+  if (contentType === "image/gif") return ".gif";
   return ".jpg";
 }
 
