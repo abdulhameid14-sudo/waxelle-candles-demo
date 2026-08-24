@@ -17,10 +17,10 @@ export function registerEnquiriesRoutes(app: FastifyInstance) {
       config: { rateLimit: { max: 5, timeWindow: "10 minutes" } },
       schema: {
         body: z.object({
-          name: z.string().min(1),
+          name: z.string().min(1).max(200),
           email: z.string().email(),
           occasion,
-          message: z.string().min(1),
+          message: z.string().min(1).max(5000),
           quantity: z.number().int().positive().optional(),
         }),
       },

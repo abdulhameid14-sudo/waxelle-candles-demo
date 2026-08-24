@@ -7,10 +7,10 @@ import { listApprovedReviews, listAdminReviews, moderateReview, submitReview } f
 
 const submitBody = z.object({
   productId: z.string(),
-  authorName: z.string().min(1),
+  authorName: z.string().min(1).max(200),
   email: z.string().email(),
   rating: z.number().int().min(1).max(5),
-  body: z.string().min(1),
+  body: z.string().min(1).max(3000),
   photo: z.string().url().optional(),
   website: z.string().optional(), // honeypot field
 });

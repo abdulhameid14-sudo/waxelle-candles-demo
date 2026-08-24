@@ -20,7 +20,7 @@ const paymentMethod = z.enum(["cod", "card", "instapay"]);
 
 const priceBody = z.object({
   lines: z.array(cartLine).min(1),
-  code: z.string().optional(),
+  code: z.string().max(50).optional(),
   email: z.string().email().optional(),
   phone: z.string().optional(),
   paymentMethod: paymentMethod.optional(),
@@ -28,17 +28,17 @@ const priceBody = z.object({
 
 const checkoutBody = z.object({
   lines: z.array(cartLine).min(1),
-  code: z.string().optional(),
+  code: z.string().max(50).optional(),
   customer: z.object({
-    name: z.string().min(1),
+    name: z.string().min(1).max(200),
     email: z.string().email(),
-    phone: z.string().min(6),
-    addressLine: z.string().min(1),
-    city: z.string().min(1),
-    governorate: z.string().min(1),
+    phone: z.string().min(6).max(30),
+    addressLine: z.string().min(1).max(300),
+    city: z.string().min(1).max(100),
+    governorate: z.string().min(1).max(100),
   }),
   paymentMethod,
-  giftNote: z.string().optional(),
+  giftNote: z.string().max(500).optional(),
   isGift: z.boolean().optional(),
 });
 
