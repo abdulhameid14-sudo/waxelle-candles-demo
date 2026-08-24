@@ -68,6 +68,7 @@ export function Shop() {
         <div style={{ display: "flex", alignItems: "center", gap: 10, fontSize: 12, color: colors.textMuted, fontFamily: sans }}>
           <span>{products ? `${total} piece${total === 1 ? "" : "s"}` : " "}</span>
           <select
+            aria-label="Sort products"
             value={sort}
             onChange={(e) => setSort(e.target.value as SortValue)}
             style={{ fontFamily: sans, fontSize: 12, padding: "9px 12px", border: `1px solid ${colors.borderInput}`, background: "transparent", color: colors.ink }}
