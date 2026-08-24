@@ -26,7 +26,11 @@ async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> {
     res = await fetch(`${API_URL}${path}`, {
       ...init,
       credentials: "include",
-      headers: { "Content-Type": "application/json", ...(init?.headers ?? {}) },
+      // Only declare a JSON content type when there's actually a body —
+      // the backend's JSON body parser 400s on a Content-Type: application/
+      // json request with an empty body, which every bodiless call (DELETE
+      // routes, e.g. adminDeleteDiscount) was sending before this.
+      headers: { ...(init?.body ? { "Content-Type": "application/json" } : {}), ...(init?.headers ?? {}) },
     });
   } catch {
     // A transport-level failure (offline, DNS, connection refused, CORS) —
@@ -359,6 +363,8 @@ export const adminDiscounts = (params: { page?: number; per_page?: number } = {}
 };
 export const adminCreateDiscount = (input: Partial<AdminDiscount> & { code: string; type: string }) =>
   apiFetch<Envelope<AdminDiscount>>("/api/admin/discounts", { method: "POST", body: JSON.stringify(input) }).then((r) => r.data);
+export const adminUpdateDiscount = (id: string, input: Partial<AdminDiscount>) =>
+  apiFetch<Envelope<AdminDiscount>>(`/api/admin/discounts/${id}`, { method: "PATCH", body: JSON.stringify(input) }).then((r) => r.data);
 export const adminDeleteDiscount = (id: string) => apiFetch<null>(`/api/admin/discounts/${id}`, { method: "DELETE" });
 
 export interface AdminEnquiry {

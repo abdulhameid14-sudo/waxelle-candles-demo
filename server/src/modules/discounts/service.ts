@@ -35,6 +35,7 @@ export interface DiscountInput {
   minSpend?: number | null;
   firstOrderOnly?: boolean;
   usageLimit?: number | null;
+  disabled?: boolean;
 }
 
 export async function createDiscount(adminUserId: string, input: DiscountInput) {

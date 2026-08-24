@@ -16,6 +16,7 @@ const discountInput = z.object({
   minSpend: z.number().int().nonnegative().nullable().optional(),
   firstOrderOnly: z.boolean().optional(),
   usageLimit: z.number().int().positive().nullable().optional(),
+  disabled: z.boolean().optional(),
 });
 
 export function registerDiscountsRoutes(app: FastifyInstance) {
