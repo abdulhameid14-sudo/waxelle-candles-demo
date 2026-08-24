@@ -9,7 +9,7 @@ const segment = z.enum(["new", "repeat", "vip", "wholesale"]);
 
 export function registerCustomersRoutes(app: FastifyInstance) {
   const api = app.withTypeProvider<ZodTypeProvider>();
-  api.addHook("preHandler", requireAdmin);
+  api.addHook("onRequest", requireAdmin);
 
   api.get(
     "/customers",

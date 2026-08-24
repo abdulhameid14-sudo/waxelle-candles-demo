@@ -41,7 +41,7 @@ export function registerReviewsRoutes(app: FastifyInstance) {
 
 export function registerReviewsAdminRoutes(app: FastifyInstance) {
   const api = app.withTypeProvider<ZodTypeProvider>();
-  api.addHook("preHandler", requireAdmin);
+  api.addHook("onRequest", requireAdmin);
 
   api.get(
     "/reviews",

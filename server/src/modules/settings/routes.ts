@@ -33,7 +33,7 @@ export function registerSettingsPublicRoutes(app: FastifyInstance) {
 
 export function registerSettingsRoutes(app: FastifyInstance) {
   const api = app.withTypeProvider<ZodTypeProvider>();
-  api.addHook("preHandler", requireAdmin);
+  api.addHook("onRequest", requireAdmin);
 
   api.get("/settings", async () => {
     const settings = await getSettings();

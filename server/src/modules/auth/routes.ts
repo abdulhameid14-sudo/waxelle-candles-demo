@@ -27,13 +27,13 @@ export function registerAdminAuthRoutes(app: FastifyInstance) {
     },
   );
 
-  api.post("/logout", { preHandler: requireAdmin }, async (request, reply) => {
+  api.post("/logout", { onRequest: requireAdmin }, async (request, reply) => {
     await destroySessionToken(request.cookies[SESSION_COOKIE_NAME]);
     reply.clearCookie(SESSION_COOKIE_NAME, { path: "/" });
     return { data: { ok: true } };
   });
 
-  api.get("/me", { preHandler: requireAdmin }, async (request) => {
+  api.get("/me", { onRequest: requireAdmin }, async (request) => {
     return { data: { email: request.adminUser!.email, name: request.adminUser!.name } };
   });
 }

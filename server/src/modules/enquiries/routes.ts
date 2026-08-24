@@ -35,7 +35,7 @@ export function registerEnquiriesRoutes(app: FastifyInstance) {
 
 export function registerEnquiriesAdminRoutes(app: FastifyInstance) {
   const api = app.withTypeProvider<ZodTypeProvider>();
-  api.addHook("preHandler", requireAdmin);
+  api.addHook("onRequest", requireAdmin);
 
   api.get("/enquiries", { schema: { querystring: z.object({ status: status.optional(), page: z.string().optional(), per_page: z.string().optional() }) } }, async (request) => {
     const pagination = parsePagination(request.query);

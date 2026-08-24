@@ -89,7 +89,7 @@ const statusEnum = z.enum(["pending", "packed", "shipped", "delivered", "cancell
 
 export function registerOrdersAdminRoutes(app: FastifyInstance) {
   const api = app.withTypeProvider<ZodTypeProvider>();
-  api.addHook("preHandler", requireAdmin);
+  api.addHook("onRequest", requireAdmin);
 
   api.get(
     "/orders",

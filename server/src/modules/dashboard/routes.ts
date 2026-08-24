@@ -5,7 +5,7 @@ import { getDashboard } from "./service.js";
 
 export function registerDashboardRoutes(app: FastifyInstance) {
   const api = app.withTypeProvider<ZodTypeProvider>();
-  api.addHook("preHandler", requireAdmin);
+  api.addHook("onRequest", requireAdmin);
 
   api.get("/dashboard", async () => {
     const data = await getDashboard();

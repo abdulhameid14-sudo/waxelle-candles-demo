@@ -20,7 +20,7 @@ const discountInput = z.object({
 
 export function registerDiscountsRoutes(app: FastifyInstance) {
   const api = app.withTypeProvider<ZodTypeProvider>();
-  api.addHook("preHandler", requireAdmin);
+  api.addHook("onRequest", requireAdmin);
 
   api.get("/discounts", { schema: { querystring: z.object({ page: z.string().optional(), per_page: z.string().optional() }) } }, async (request) => {
     const pagination = parsePagination(request.query);
