@@ -9,7 +9,7 @@ export async function getDashboard() {
   const start30 = new Date(now.getTime() - 30 * DAY_MS);
   const start60 = new Date(now.getTime() - 60 * DAY_MS);
 
-  const [current, previous, awaitingPack, newCustomers, settings, lowStock, salesSeries, topSellers] = await Promise.all([
+  const [current, previous, awaitingPack, newCustomers, settings, lowStock, salesSeries, topSellers, failedJobs] = await Promise.all([
     prisma.order.aggregate({
       where: { createdAt: { gte: start30 }, status: { in: REVENUE_STATUSES } },
       _sum: { total: true },
@@ -30,6 +30,7 @@ export async function getDashboard() {
     }),
     weeklySalesSeries(12),
     topSellingProducts(start30),
+    recentFailedJobs(),
   ]);
 
   const revenue30d = current._sum.total ?? 0;
@@ -49,7 +50,36 @@ export async function getDashboard() {
     salesSeries,
     topSellers,
     lowStock: lowStock.filter((p) => p.stock < lowStockThreshold),
+    failedJobs,
   };
+}
+
+interface FailedJob {
+  id: string;
+  name: string;
+  created_on: Date;
+  output: unknown;
+}
+
+// pg-boss retries failed email jobs on its own (default retryLimit: 2), so
+// a single failure isn't an outage — but a systematic one (e.g. a bad mail
+// API key in production) would otherwise sit invisible in pg-boss's own
+// tables with nothing in the admin UI surfacing it.
+async function recentFailedJobs() {
+  try {
+    return await prisma.$queryRaw<FailedJob[]>`
+      SELECT id, name, created_on, output
+      FROM pgboss.job
+      WHERE state = 'failed'
+      ORDER BY created_on DESC
+      LIMIT 10
+    `;
+  } catch {
+    // pg-boss schema may not exist yet in an environment where the job
+    // queue has never started (e.g. a fresh test database) — don't let
+    // that take down the whole dashboard.
+    return [];
+  }
 }
 
 async function weeklySalesSeries(weeks: number) {

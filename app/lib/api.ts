@@ -255,6 +255,7 @@ export interface AdminDashboard {
   salesSeries: { weekStart: string; revenue: number }[];
   topSellers: { productId: string; name: string; qty: number }[];
   lowStock: { id: string; name: string; stock: number }[];
+  failedJobs: { id: string; name: string; created_on: string; output: unknown }[];
 }
 
 export const adminDashboard = () => apiFetch<Envelope<AdminDashboard>>("/api/admin/dashboard").then((r) => r.data);

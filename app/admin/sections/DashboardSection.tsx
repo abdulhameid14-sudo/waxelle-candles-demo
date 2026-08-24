@@ -48,6 +48,12 @@ export function DashboardSection({ onNavigate }: { onNavigate: (page: AdminPage)
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 26 }}>
+      {dash.failedJobs.length > 0 && (
+        <div style={{ background: colors.amberBg, color: colors.amber, border: `1px solid ${colors.amber}`, padding: "14px 20px", fontSize: 13 }}>
+          {dash.failedJobs.length} background email job{dash.failedJobs.length === 1 ? "" : "s"} failed after retrying (most recent: {dash.failedJobs[0]!.name}) — check the mail configuration.
+        </div>
+      )}
+
       <div className="wx-grid-4-2-1" style={{ display: "grid", gridTemplateColumns: "repeat(4,1fr)", gap: 18 }}>
         <StatCard
           label="Revenue · 30d"
