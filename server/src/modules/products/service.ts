@@ -200,3 +200,15 @@ export async function addProductImage(
   await writeAuditLog({ adminUserId, action: "add_image", entity: "Product", entityId: productId, after: { storageKey: key } });
   return { url: storage.url(image.storageKey), alt: image.alt };
 }
+
+export async function deleteProductImage(adminUserId: string, productId: string, imageId: string) {
+  const image = await prisma.productImage.findFirst({ where: { id: imageId, productId } });
+  if (!image) throw ApiError.notFound();
+  await prisma.productImage.delete({ where: { id: image.id } });
+  // storageKey is content-hashed and can be shared across rows (e.g. the
+  // same photo reused for two products) — only remove the underlying file
+  // once nothing else references it.
+  const stillReferenced = await prisma.productImage.findFirst({ where: { storageKey: image.storageKey } });
+  if (!stillReferenced) await storage.remove(image.storageKey);
+  await writeAuditLog({ adminUserId, action: "delete_image", entity: "Product", entityId: productId, before: { storageKey: image.storageKey } });
+}

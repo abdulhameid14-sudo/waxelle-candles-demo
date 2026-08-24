@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { mkdir, writeFile } from "node:fs/promises";
+import { mkdir, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 
 /**
@@ -12,6 +12,8 @@ export interface StorageProvider {
   put(buffer: Buffer, opts: { filename: string; contentType: string }): Promise<string>;
   /** Turn a storage key into a URL the front-end can load directly. */
   url(storageKey: string): string;
+  /** Delete the underlying file. Caller is responsible for checking no other record still references this key — storage keys are content-hashed, so the same key can be shared across rows. */
+  remove(storageKey: string): Promise<void>;
 }
 
 class LocalDiskStorage implements StorageProvider {
@@ -38,6 +40,10 @@ class LocalDiskStorage implements StorageProvider {
 
   url(storageKey: string): string {
     return `${this.publicUrl}/${storageKey}`;
+  }
+
+  async remove(storageKey: string): Promise<void> {
+    await rm(path.join(this.dir, storageKey), { force: true });
   }
 }
 

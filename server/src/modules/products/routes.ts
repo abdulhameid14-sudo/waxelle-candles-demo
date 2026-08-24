@@ -8,6 +8,7 @@ import {
   createProduct,
   createProductVariant,
   deleteProduct,
+  deleteProductImage,
   deleteProductVariant,
   getPublicProductBySlug,
   listAdminProducts,
@@ -149,4 +150,14 @@ export function registerProductsAdminRoutes(app: FastifyInstance) {
     });
     return { data: image };
   });
+
+  api.delete(
+    "/products/:id/images/:imageId",
+    { schema: { params: z.object({ id: z.string(), imageId: z.string() }) } },
+    async (request, reply) => {
+      await deleteProductImage(request.adminUser!.id, request.params.id, request.params.imageId);
+      reply.status(204);
+      return null;
+    },
+  );
 }
