@@ -5,16 +5,20 @@ export const colors = {
   ink: "#2A2118",
   cream: "#FDF8F0",
   creamBg: "#F6EFE3",
+  // `gold` is for backgrounds/borders/icons only — it fails WCAG AA (~2.7-2.9:1)
+  // as text on any of the cream backgrounds above. Use `goldText` for gold-toned
+  // text instead (4.5:1+ against bg/creamBg/cream, verified via axe-core).
   gold: "#B08D3F",
+  goldText: "#7B632C",
   goldLight: "#E4C88C",
   goldPale: "#F0D9A8",
-  goldMuted: "#9A7F52",
+  // Also text-only — same reasoning/fix as `gold` above (was #9A7F52 at 3.53:1).
+  goldMuted: "#836C46",
   border: "rgba(176,141,63,.28)",
   borderLight: "rgba(176,141,63,.18)",
   borderInput: "rgba(176,141,63,.4)",
   placeholder: "#EDE3D3",
   textMuted: "#7A6647",
-  textMuted2: "#8B7757",
   textBody: "#5B4B36",
   textBody2: "#6E5B41",
 } as const;
@@ -41,7 +45,8 @@ export function chipStyle(active: boolean): CSSProperties {
     cursor: "pointer",
     border: `1px solid ${active ? colors.gold : "rgba(176,141,63,.35)"}`,
     background: active ? colors.gold : "transparent",
-    color: active ? colors.cream : colors.textBody,
+    // cream-on-gold was 2.95:1 (fails AA); ink-on-gold is 5.06:1.
+    color: active ? colors.ink : colors.textBody,
     transition: "all .25s ease",
   };
 }

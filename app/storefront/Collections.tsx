@@ -41,7 +41,7 @@ export function Collections() {
     <section id="collections" className="wx-section" style={{ padding: "96px 56px 88px" }}>
       <div className="wx-collections-heading" style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between", gap: 40, marginBottom: 44, flexWrap: "wrap" }}>
         <div>
-          <span style={{ fontSize: 11, letterSpacing: ".36em", textTransform: "uppercase", color: colors.gold, fontFamily: sans }}>
+          <span style={{ fontSize: 11, letterSpacing: ".36em", textTransform: "uppercase", color: colors.goldText, fontFamily: sans }}>
             Collections
           </span>
           <h2 style={{ margin: "14px 0 0", fontFamily: serif, fontWeight: 300, fontSize: "clamp(32px, 5.5vw, 54px)", lineHeight: 1.05 }}>

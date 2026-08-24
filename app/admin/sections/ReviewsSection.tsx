@@ -58,7 +58,7 @@ export function ReviewsSection() {
           <div style={{ display: "flex", flexDirection: "column", gap: 7, flex: 1 }}>
             <div style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
               <span style={{ fontSize: 14 }}>{r.authorName}</span>
-              <span style={{ color: colors.gold, fontSize: 12, letterSpacing: ".2em" }}>{"★".repeat(r.rating)}{"☆".repeat(5 - r.rating)}</span>
+              <span style={{ color: colors.goldText, fontSize: 12, letterSpacing: ".2em" }}>{"★".repeat(r.rating)}{"☆".repeat(5 - r.rating)}</span>
               <span style={{ fontSize: 11, color: colors.textMuted2, letterSpacing: ".08em" }}>{r.product.name}</span>
             </div>
             <p style={{ margin: 0, fontSize: 14, lineHeight: 1.7, color: colors.textDark }}>{r.body}</p>

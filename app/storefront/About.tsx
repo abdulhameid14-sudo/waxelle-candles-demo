@@ -16,7 +16,7 @@ export function About() {
         <CoverImage src={uploadUrl("coconut-stand.jpg")} alt="Coconut candle in the studio" category="coconut" />
       </div>
       <div className="wx-section" style={{ padding: "88px 64px", display: "flex", flexDirection: "column", justifyContent: "center" }}>
-        <span style={{ fontSize: 11, letterSpacing: ".36em", textTransform: "uppercase", color: colors.gold, fontFamily: sans }}>
+        <span style={{ fontSize: 11, letterSpacing: ".36em", textTransform: "uppercase", color: colors.goldText, fontFamily: sans }}>
           About
         </span>
         <h2 style={{ margin: "14px 0 0", fontFamily: serif, fontWeight: 300, fontSize: "clamp(32px, 5vw, 52px)", lineHeight: 1.05 }}>Waxelle by Mahy</h2>
@@ -42,7 +42,7 @@ export function About() {
                 <Counter value={s.value} />
                 {s.suffix}
               </div>
-              <div style={{ fontSize: 11, letterSpacing: ".18em", textTransform: "uppercase", color: colors.textMuted2, marginTop: 6, fontFamily: sans }}>
+              <div style={{ fontSize: 11, letterSpacing: ".18em", textTransform: "uppercase", color: colors.textBody2, marginTop: 6, fontFamily: sans }}>
                 {s.label}
               </div>
             </div>

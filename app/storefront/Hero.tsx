@@ -48,7 +48,7 @@ export function Hero() {
             >
               Light. Warmth.
               <br />
-              <em style={{ fontStyle: "italic", color: colors.gold }}>Waxelle.</em>
+              <em style={{ fontStyle: "italic", color: colors.goldText }}>Waxelle.</em>
             </h1>
             <p style={{ margin: "24px 0 0", maxWidth: 460, fontSize: 17, lineHeight: 1.75, fontWeight: 300, color: colors.textBody, fontFamily: sans }}>
               Hand-poured candles crafted to fill your space with warmth, calm, and unforgettable fragrance.

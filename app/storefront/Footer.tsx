@@ -65,6 +65,9 @@ export function Footer() {
       >
         <div>
           <div style={{ fontFamily: serif, fontSize: 30, color: colors.cream, letterSpacing: ".06em" }}>Waxelle</div>
+          {/* Footer sits on the dark `ink` background — colors.gold (5.06:1) already
+              passes there; goldText is tuned for the light bg/creamBg/cream trio and
+              would actually fail here (darker text on a dark background). */}
           <div style={{ fontSize: 9, letterSpacing: ".42em", color: colors.gold, marginTop: 5, fontFamily: sans }}>BY MAHY</div>
           <p style={{ margin: "22px 0 18px", fontSize: 14, lineHeight: 1.8, maxWidth: 320, fontFamily: sans }}>
             Get 10% off your first order — plus first look at seasonal pours.
@@ -104,6 +107,7 @@ export function Footer() {
 
         {COLUMNS.map((col) => (
           <div key={col.heading} style={{ display: "flex", flexDirection: "column", gap: 12, fontSize: 14, fontFamily: sans }}>
+            {/* Same dark-bg exception as "BY MAHY" above — colors.gold already passes here. */}
             <span style={{ fontSize: 11, letterSpacing: ".24em", textTransform: "uppercase", color: colors.gold, marginBottom: 6 }}>
               {col.heading}
             </span>

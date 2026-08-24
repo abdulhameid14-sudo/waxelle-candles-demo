@@ -72,7 +72,7 @@ export default function OrderConfirmationPage({ params }: { params: Promise<{ nu
 
         {order && (
           <>
-            <div style={{ fontSize: 11, letterSpacing: ".3em", textTransform: "uppercase", color: colors.gold, fontFamily: sans }}>Order confirmed</div>
+            <div style={{ fontSize: 11, letterSpacing: ".3em", textTransform: "uppercase", color: colors.goldText, fontFamily: sans }}>Order confirmed</div>
             <h1 style={{ margin: "14px 0 6px", fontFamily: serif, fontWeight: 300, fontSize: "clamp(28px, 5.5vw, 40px)" }}>Thank you, {order.customerName.split(" ")[0]}.</h1>
             <p style={{ margin: "0 0 34px", fontSize: 14, color: colors.textBody, fontFamily: sans, lineHeight: 1.7 }}>
               Order <strong>{order.orderNumber}</strong> is confirmed.
@@ -113,7 +113,7 @@ export default function OrderConfirmationPage({ params }: { params: Promise<{ nu
               )}
             </div>
 
-            <Link href="/#shop" style={{ display: "inline-block", marginTop: 34, fontSize: 12, letterSpacing: ".2em", textTransform: "uppercase", color: colors.gold, fontFamily: sans }}>
+            <Link href="/#shop" style={{ display: "inline-block", marginTop: 34, fontSize: 12, letterSpacing: ".2em", textTransform: "uppercase", color: colors.goldText, fontFamily: sans }}>
               Continue shopping →
             </Link>
           </>

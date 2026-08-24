@@ -31,7 +31,7 @@ export default function CartPage() {
             <p style={{ fontSize: 16, marginBottom: 20 }}>Your cart is empty.</p>
             <Link
               href="/#shop"
-              style={{ display: "inline-block", padding: "14px 32px", border: `1px solid ${colors.gold}`, color: colors.gold, fontSize: 12, letterSpacing: ".2em", textTransform: "uppercase" }}
+              style={{ display: "inline-block", padding: "14px 32px", border: `1px solid ${colors.gold}`, color: colors.goldText, fontSize: 12, letterSpacing: ".2em", textTransform: "uppercase" }}
             >
               Shop candles
             </Link>

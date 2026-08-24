@@ -49,7 +49,7 @@ export function Contact() {
     <section id="contact" className="wx-section" style={{ padding: "88px 56px", background: colors.creamBg }}>
       <div className="wx-stack-tablet" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 70 }}>
         <div>
-          <span style={{ fontSize: 11, letterSpacing: ".36em", textTransform: "uppercase", color: colors.gold, fontFamily: sans }}>
+          <span style={{ fontSize: 11, letterSpacing: ".36em", textTransform: "uppercase", color: colors.goldText, fontFamily: sans }}>
             Contact
           </span>
           <h2 style={{ margin: "14px 0 30px", fontFamily: serif, fontWeight: 300, fontSize: "clamp(30px, 5vw, 48px)", lineHeight: 1.05 }}>
@@ -104,19 +104,19 @@ export function Contact() {
         </div>
         <div className="wx-contact-aside" style={{ display: "flex", flexDirection: "column", gap: 28, paddingLeft: 70, borderLeft: `1px solid ${colors.border}` }}>
           <div>
-            <div style={{ fontSize: 11, letterSpacing: ".24em", textTransform: "uppercase", color: colors.gold, fontFamily: sans }}>
+            <div style={{ fontSize: 11, letterSpacing: ".24em", textTransform: "uppercase", color: colors.goldText, fontFamily: sans }}>
               Instagram
             </div>
             <div style={{ fontFamily: serif, fontSize: 28, marginTop: 6 }}>@waxelle_candles</div>
           </div>
           <div>
-            <div style={{ fontSize: 11, letterSpacing: ".24em", textTransform: "uppercase", color: colors.gold, fontFamily: sans }}>
+            <div style={{ fontSize: 11, letterSpacing: ".24em", textTransform: "uppercase", color: colors.goldText, fontFamily: sans }}>
               WhatsApp
             </div>
             <div style={{ fontFamily: serif, fontSize: 28, marginTop: 6 }}>+20 100 000 0000</div>
           </div>
           <div>
-            <div style={{ fontSize: 11, letterSpacing: ".24em", textTransform: "uppercase", color: colors.gold, fontFamily: sans }}>
+            <div style={{ fontSize: 11, letterSpacing: ".24em", textTransform: "uppercase", color: colors.goldText, fontFamily: sans }}>
               Studio
             </div>
             <div style={{ fontSize: 15, lineHeight: 1.8, color: colors.textBody, marginTop: 8, fontFamily: sans }}>

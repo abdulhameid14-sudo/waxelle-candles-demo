@@ -114,7 +114,8 @@ export function Header() {
               placeItems: "center",
               borderRadius: "50%",
               background: colors.gold,
-              color: "#fff",
+              // white-on-gold was ~3.1:1 (fails AA); ink-on-gold is 5.06:1.
+              color: colors.ink,
               fontSize: 10,
               padding: "0 3px",
               fontFamily: sans,

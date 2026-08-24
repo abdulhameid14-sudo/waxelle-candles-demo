@@ -112,7 +112,8 @@ export default function CheckoutPage() {
                     padding: "13px 0",
                     border: `1px solid ${m === paymentMethod ? colors.gold : colors.borderInput}`,
                     background: m === paymentMethod ? colors.gold : "transparent",
-                    color: m === paymentMethod ? "#fff" : colors.textBody,
+                    // white-on-gold was ~3.1:1 (fails AA); ink-on-gold is 5.06:1.
+                    color: m === paymentMethod ? colors.ink : colors.textBody,
                     fontFamily: sans,
                     fontSize: 12,
                     letterSpacing: ".12em",

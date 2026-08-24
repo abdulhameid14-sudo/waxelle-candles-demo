@@ -76,14 +76,14 @@ export default function ProductPage({ params }: { params: Promise<{ slug: string
             </div>
             <div style={{ display: "flex", flexDirection: "column", paddingTop: 12 }}>
               {product.badge && (
-                <span style={{ fontSize: 10, letterSpacing: ".22em", textTransform: "uppercase", color: "#8A6E33", marginBottom: 10, fontFamily: sans }}>
+                <span style={{ fontSize: 10, letterSpacing: ".22em", textTransform: "uppercase", color: colors.goldText, marginBottom: 10, fontFamily: sans }}>
                   {product.badge.replace(/_/g, " ")}
                 </span>
               )}
               <h1 style={{ margin: 0, fontFamily: serif, fontWeight: 300, fontSize: "clamp(30px, 5.5vw, 44px)", lineHeight: 1.05 }}>{product.name}</h1>
               {product.ratingCount > 0 && (
                 <div style={{ marginTop: 10, fontSize: 13, color: colors.textMuted, fontFamily: sans }}>
-                  <span style={{ color: colors.gold }}>{STARS(Math.round(product.ratingAverage))}</span> &middot; {product.ratingCount} review
+                  <span style={{ color: colors.goldText }}>{STARS(Math.round(product.ratingAverage))}</span> &middot; {product.ratingCount} review
                   {product.ratingCount === 1 ? "" : "s"}
                 </div>
               )}
@@ -93,7 +93,7 @@ export default function ProductPage({ params }: { params: Promise<{ slug: string
               <p style={{ marginTop: 22, fontSize: 15, lineHeight: 1.8, color: colors.textBody, fontFamily: sans, maxWidth: 460 }}>
                 {product.description}
               </p>
-              <div style={{ marginTop: 14, fontSize: 13, color: colors.textMuted2, fontFamily: sans }}>
+              <div style={{ marginTop: 14, fontSize: 13, color: colors.textBody2, fontFamily: sans }}>
                 Scent notes: {product.scentNotes}
                 {product.burnTimeHours ? ` · ~${product.burnTimeHours}h burn time` : ""}
               </div>
@@ -212,9 +212,9 @@ function ProductReviews({ productId }: { productId: string }) {
         <div style={{ display: "flex", flexDirection: "column", gap: 20, marginBottom: 28 }}>
           {reviews.map((r) => (
             <div key={r.id} style={{ borderBottom: `1px solid ${colors.borderLight}`, paddingBottom: 18 }}>
-              <div style={{ color: colors.gold, fontSize: 13 }}>{STARS(r.rating)}</div>
+              <div style={{ color: colors.goldText, fontSize: 13 }}>{STARS(r.rating)}</div>
               <p style={{ margin: "8px 0", fontSize: 15, lineHeight: 1.7, fontFamily: sans, color: colors.textBody }}>{r.body}</p>
-              <span style={{ fontSize: 12, color: colors.textMuted2, fontFamily: sans }}>{r.authorName}</span>
+              <span style={{ fontSize: 12, color: colors.textBody2, fontFamily: sans }}>{r.authorName}</span>
             </div>
           ))}
         </div>
@@ -230,7 +230,7 @@ function ProductReviews({ productId }: { productId: string }) {
                 key={n}
                 type="button"
                 onClick={() => setRating(n)}
-                style={{ fontSize: 20, minWidth: 44, minHeight: 44, color: n <= rating ? colors.gold : colors.borderInput, background: "none", border: "none", cursor: "pointer" }}
+                style={{ fontSize: 20, minWidth: 44, minHeight: 44, color: n <= rating ? colors.goldText : colors.borderInput, background: "none", border: "none", cursor: "pointer" }}
               >
                 ★
               </button>
@@ -250,7 +250,7 @@ function ProductReviews({ productId }: { productId: string }) {
       ) : (
         <button
           onClick={() => setShowForm(true)}
-          style={{ padding: "12px 28px", border: `1px solid ${colors.gold}`, background: "transparent", color: colors.gold, fontFamily: sans, fontSize: 12, letterSpacing: ".18em", textTransform: "uppercase", cursor: "pointer" }}
+          style={{ padding: "12px 28px", border: `1px solid ${colors.gold}`, background: "transparent", color: colors.goldText, fontFamily: sans, fontSize: 12, letterSpacing: ".18em", textTransform: "uppercase", cursor: "pointer" }}
         >
           Write a review
         </button>

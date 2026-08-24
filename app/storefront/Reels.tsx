@@ -14,7 +14,7 @@ export function Reels() {
     <section id="reels" className="wx-section" style={{ padding: "96px 56px 88px", background: colors.creamBg }}>
       <div className="wx-collections-heading" style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between", gap: 40, marginBottom: 40, flexWrap: "wrap" }}>
         <div>
-          <span style={{ fontSize: 11, letterSpacing: ".36em", textTransform: "uppercase", color: colors.gold, fontFamily: sans }}>
+          <span style={{ fontSize: 11, letterSpacing: ".36em", textTransform: "uppercase", color: colors.goldText, fontFamily: sans }}>
             @waxelle_candles
           </span>
           <h2 style={{ margin: "14px 0 0", fontFamily: serif, fontWeight: 300, fontSize: "clamp(30px, 4.6vw, 50px)", lineHeight: 1.05 }}>

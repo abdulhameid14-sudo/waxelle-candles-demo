@@ -4,13 +4,18 @@ export const colors = {
   bg: "#F7F3EC",
   ink: "#1E1A2E",
   cream: "#FBF8F2",
+  // `gold` is for backgrounds/borders only — it fails WCAG AA (~3.1-3.3:1)
+  // as text on bg/cream. Use `goldText` for gold-toned text instead
+  // (4.6:1+, verified via axe-core).
   gold: "#A98442",
+  goldText: "#866834",
   goldLight: "#D9C08A",
   border: "#E7E1D6",
   borderLight: "#EDE7DC",
   borderInput: "#DED7C9",
   textMuted: "#6B6577",
-  textMuted2: "#7A7488",
+  // Was #7A7488 at 4.06:1 (fails AA against bg).
+  textMuted2: "#706B7D",
   textBody: "#4A4459",
   textDark: "#3A3548",
   green: "#2E6F62",

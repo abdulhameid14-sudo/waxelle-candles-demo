@@ -60,7 +60,7 @@ export function Shop() {
         }}
       >
         <div>
-          <span style={{ fontSize: 11, letterSpacing: ".36em", textTransform: "uppercase", color: colors.gold, fontFamily: sans }}>
+          <span style={{ fontSize: 11, letterSpacing: ".36em", textTransform: "uppercase", color: colors.goldText, fontFamily: sans }}>
             The Shop
           </span>
           <h2 style={{ margin: "14px 0 0", fontFamily: serif, fontWeight: 300, fontSize: "clamp(32px, 5.5vw, 54px)", lineHeight: 1 }}>All candles</h2>
@@ -122,7 +122,7 @@ export function Shop() {
                       fontSize: 9,
                       letterSpacing: ".22em",
                       textTransform: "uppercase",
-                      color: "#8A6E33",
+                      color: colors.goldText,
                       fontFamily: sans,
                     }}
                   >
