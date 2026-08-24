@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
 import { checkout, priceCart, ApiClientError, type PricedCart } from "../lib/api";
@@ -75,7 +76,13 @@ export default function CheckoutPage() {
         <Header />
         <div className="wx-section" style={{ padding: "80px 56px", textAlign: "center", fontFamily: sans, color: colors.textMuted }}>
           <h1 style={{ margin: "0 0 12px", fontFamily: serif, fontWeight: 300, fontSize: "clamp(28px, 5vw, 36px)", color: colors.ink }}>Checkout</h1>
-          Your cart is empty.
+          <p style={{ fontSize: 16, marginBottom: 20 }}>Your cart is empty.</p>
+          <Link
+            href="/#shop"
+            style={{ display: "inline-block", padding: "14px 32px", border: `1px solid ${colors.gold}`, color: colors.goldText, fontSize: 12, letterSpacing: ".2em", textTransform: "uppercase" }}
+          >
+            Shop candles
+          </Link>
         </div>
         <Footer />
       </div>
