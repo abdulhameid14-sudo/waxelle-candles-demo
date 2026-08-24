@@ -148,6 +148,41 @@ export async function setProductStock(adminUserId: string, id: string, stock: nu
   return toProductDetail(product);
 }
 
+export interface ProductVariantInput {
+  name: string;
+  priceDelta?: number;
+  stock?: number;
+}
+
+export async function createProductVariant(adminUserId: string, productId: string, input: ProductVariantInput) {
+  const product = await prisma.product.findUnique({ where: { id: productId } });
+  if (!product) throw ApiError.notFound();
+  const variant = await prisma.productVariant.create({
+    data: { productId, name: input.name, priceDelta: input.priceDelta ?? 0, stock: input.stock ?? 0 },
+  });
+  await writeAuditLog({ adminUserId, action: "add_variant", entity: "Product", entityId: productId, after: variant });
+  const updated = await prisma.product.findUniqueOrThrow({ where: { id: productId }, include: { images: true, variants: true } });
+  return toProductDetail(updated);
+}
+
+export async function updateProductVariant(adminUserId: string, productId: string, variantId: string, input: Partial<ProductVariantInput>) {
+  const before = await prisma.productVariant.findUnique({ where: { id: variantId } });
+  if (!before || before.productId !== productId) throw ApiError.notFound();
+  await prisma.productVariant.update({ where: { id: variantId }, data: input });
+  await writeAuditLog({ adminUserId, action: "update_variant", entity: "Product", entityId: productId, before: pickChanged(before, input), after: input });
+  const updated = await prisma.product.findUniqueOrThrow({ where: { id: productId }, include: { images: true, variants: true } });
+  return toProductDetail(updated);
+}
+
+export async function deleteProductVariant(adminUserId: string, productId: string, variantId: string) {
+  const before = await prisma.productVariant.findUnique({ where: { id: variantId } });
+  if (!before || before.productId !== productId) throw ApiError.notFound();
+  await prisma.productVariant.delete({ where: { id: variantId } });
+  await writeAuditLog({ adminUserId, action: "delete_variant", entity: "Product", entityId: productId, before });
+  const updated = await prisma.product.findUniqueOrThrow({ where: { id: productId }, include: { images: true, variants: true } });
+  return toProductDetail(updated);
+}
+
 export async function addProductImage(
   adminUserId: string,
   productId: string,

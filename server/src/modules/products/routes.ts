@@ -6,13 +6,16 @@ import { ApiError, listEnvelope, parsePagination } from "../../shared/http.js";
 import {
   addProductImage,
   createProduct,
+  createProductVariant,
   deleteProduct,
+  deleteProductVariant,
   getPublicProductBySlug,
   listAdminProducts,
   listPublicProducts,
   setProductLive,
   setProductStock,
   updateProduct,
+  updateProductVariant,
 } from "./service.js";
 
 const category = z.enum(["coconut", "bouquets", "galaxy", "lotion", "novelty", "gifts"]);
@@ -97,6 +100,40 @@ export function registerProductsAdminRoutes(app: FastifyInstance) {
     { schema: { params: z.object({ id: z.string() }), body: z.object({ stock: z.number().int().nonnegative() }) } },
     async (request) => {
       const product = await setProductStock(request.adminUser!.id, request.params.id, request.body.stock);
+      return { data: product };
+    },
+  );
+
+  const variantInput = z.object({
+    name: z.string().min(1),
+    priceDelta: z.number().int().optional(),
+    stock: z.number().int().nonnegative().optional(),
+  });
+
+  api.post(
+    "/products/:id/variants",
+    { schema: { params: z.object({ id: z.string() }), body: variantInput } },
+    async (request, reply) => {
+      const product = await createProductVariant(request.adminUser!.id, request.params.id, request.body);
+      reply.status(201);
+      return { data: product };
+    },
+  );
+
+  api.patch(
+    "/products/:id/variants/:variantId",
+    { schema: { params: z.object({ id: z.string(), variantId: z.string() }), body: variantInput.partial() } },
+    async (request) => {
+      const product = await updateProductVariant(request.adminUser!.id, request.params.id, request.params.variantId, request.body);
+      return { data: product };
+    },
+  );
+
+  api.delete(
+    "/products/:id/variants/:variantId",
+    { schema: { params: z.object({ id: z.string(), variantId: z.string() }) } },
+    async (request) => {
+      const product = await deleteProductVariant(request.adminUser!.id, request.params.id, request.params.variantId);
       return { data: product };
     },
   );
