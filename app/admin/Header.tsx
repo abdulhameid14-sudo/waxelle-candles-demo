@@ -7,9 +7,10 @@ interface HeaderProps {
   adminName: string;
   onSignOut: () => void;
   onToggleSidebar: () => void;
+  sidebarOpen: boolean;
 }
 
-export function Header({ page, adminName, onSignOut, onToggleSidebar }: HeaderProps) {
+export function Header({ page, adminName, onSignOut, onToggleSidebar, sidebarOpen }: HeaderProps) {
   return (
     <header
       className="wx-admin-header"
@@ -28,6 +29,7 @@ export function Header({ page, adminName, onSignOut, onToggleSidebar }: HeaderPr
           className="wx-admin-sidebar-toggle"
           onClick={onToggleSidebar}
           aria-label="Toggle menu"
+          aria-expanded={sidebarOpen}
           style={{
             border: `1px solid ${colors.borderInput}`,
             background: "transparent",

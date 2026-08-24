@@ -79,7 +79,7 @@ export default function AdminHome() {
       <Sidebar page={page} onNavigate={navigate} open={sidebarOpen} />
 
       <div style={{ display: "flex", flexDirection: "column", minWidth: 0 }}>
-        <Header page={page} adminName={admin.name ?? admin.email} onSignOut={signOut} onToggleSidebar={() => setSidebarOpen((v) => !v)} />
+        <Header page={page} adminName={admin.name ?? admin.email} onSignOut={signOut} onToggleSidebar={() => setSidebarOpen((v) => !v)} sidebarOpen={sidebarOpen} />
 
         <div className="wx-admin-content" style={{ padding: "30px 34px 48px", display: "flex", flexDirection: "column", gap: 26 }}>
           {page === "Dashboard" && <DashboardSection onNavigate={navigate} />}
