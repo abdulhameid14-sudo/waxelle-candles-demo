@@ -103,12 +103,30 @@ export async function updateOrderStatus(adminUserId: string, id: string, next: O
   return updated;
 }
 
+/**
+ * Every value here can originate from the public, unauthenticated checkout
+ * payload (customer name/address/gift note, product name snapshot) and is
+ * rendered as text/html for an authenticated admin — escape unconditionally,
+ * never trust that a given field "shouldn't" contain markup.
+ */
+function escapeHtml(value: string): string {
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
 export function packingSlipHtml(order: Awaited<ReturnType<typeof getAdminOrder>>): string {
   const lines = order.lines
-    .map((l) => `<tr><td>${l.name}</td><td>${l.qty}</td><td>${formatEgp(l.unitPrice)}</td><td>${formatEgp(l.unitPrice * l.qty)}</td></tr>`)
+    .map(
+      (l) =>
+        `<tr><td>${escapeHtml(l.name)}</td><td>${l.qty}</td><td>${formatEgp(l.unitPrice)}</td><td>${formatEgp(l.unitPrice * l.qty)}</td></tr>`,
+    )
     .join("");
   return `<!doctype html>
-<html><head><meta charset="utf-8"><title>Packing slip — ${order.orderNumber}</title>
+<html><head><meta charset="utf-8"><title>Packing slip — ${escapeHtml(order.orderNumber)}</title>
 <style>
   body { font-family: Georgia, serif; color: #2A2118; padding: 40px; }
   h1 { font-size: 22px; }
@@ -118,10 +136,10 @@ export function packingSlipHtml(order: Awaited<ReturnType<typeof getAdminOrder>>
 </style></head>
 <body>
   <h1>Waxelle by Mahy — Packing slip</h1>
-  <div class="meta">Order ${order.orderNumber} &middot; ${order.createdAt.toDateString()}</div>
-  <div class="meta">${order.customerName} &middot; ${order.customerPhone}</div>
-  <div class="meta">${order.addressLine}, ${order.city}, ${order.governorate}</div>
-  ${order.isGift ? `<div class="meta"><strong>Gift order</strong>${order.giftNote ? `: "${order.giftNote}"` : ""}</div>` : ""}
+  <div class="meta">Order ${escapeHtml(order.orderNumber)} &middot; ${order.createdAt.toDateString()}</div>
+  <div class="meta">${escapeHtml(order.customerName)} &middot; ${escapeHtml(order.customerPhone)}</div>
+  <div class="meta">${escapeHtml(order.addressLine)}, ${escapeHtml(order.city)}, ${escapeHtml(order.governorate)}</div>
+  ${order.isGift ? `<div class="meta"><strong>Gift order</strong>${order.giftNote ? `: "${escapeHtml(order.giftNote)}"` : ""}</div>` : ""}
   <table>
     <thead><tr><th>Item</th><th>Qty</th><th>Unit</th><th>Total</th></tr></thead>
     <tbody>${lines}</tbody>
