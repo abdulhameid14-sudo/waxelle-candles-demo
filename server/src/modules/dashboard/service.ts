@@ -54,17 +54,30 @@ export async function getDashboard() {
 
 async function weeklySalesSeries(weeks: number) {
   const now = new Date();
-  const series: { weekStart: string; revenue: number }[] = [];
-  for (let i = weeks - 1; i >= 0; i--) {
+  const windows = Array.from({ length: weeks }, (_, idx) => {
+    const i = weeks - 1 - idx;
     const end = new Date(now.getTime() - i * 7 * DAY_MS);
     const start = new Date(end.getTime() - 7 * DAY_MS);
-    const agg = await prisma.order.aggregate({
-      where: { createdAt: { gte: start, lt: end }, status: { in: REVENUE_STATUSES } },
-      _sum: { total: true },
-    });
-    series.push({ weekStart: start.toISOString().slice(0, 10), revenue: agg._sum.total ?? 0 });
-  }
-  return series;
+    return { start, end };
+  });
+
+  // 12 independent aggregates fired concurrently instead of one at a time —
+  // same query count, but as one round-trip batch rather than 12 sequential
+  // ones (a real groupBy can't express this weekly bucketing directly
+  // without a raw date-truncation expression, which isn't worth it here).
+  const aggregates = await Promise.all(
+    windows.map(({ start, end }) =>
+      prisma.order.aggregate({
+        where: { createdAt: { gte: start, lt: end }, status: { in: REVENUE_STATUSES } },
+        _sum: { total: true },
+      }),
+    ),
+  );
+
+  return windows.map(({ start }, idx) => ({
+    weekStart: start.toISOString().slice(0, 10),
+    revenue: aggregates[idx]!._sum.total ?? 0,
+  }));
 }
 
 async function topSellingProducts(since: Date) {
