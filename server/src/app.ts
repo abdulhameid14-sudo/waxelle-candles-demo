@@ -7,6 +7,7 @@ import fastifyStatic from "@fastify/static";
 import Fastify, { type FastifyError } from "fastify";
 import { serializerCompiler, validatorCompiler, type ZodTypeProvider } from "fastify-type-provider-zod";
 import { ZodError } from "zod";
+import { Prisma } from "@prisma/client";
 import { ApiError } from "./shared/http.js";
 
 import { registerAdminAuthRoutes } from "./modules/auth/routes.js";
@@ -54,6 +55,36 @@ export async function buildApp() {
     }
     if ((error as { statusCode?: number }).statusCode === 429) {
       reply.status(429).send({ error: { code: "rate_limited", message: "Too many requests — please slow down." } });
+      return;
+    }
+    if (error instanceof Prisma.PrismaClientKnownRequestError) {
+      if (error.code === "P2002") {
+        const target = (error.meta?.target as string[] | undefined)?.join(", ");
+        reply.status(409).send({
+          error: {
+            code: "conflict",
+            message: target ? `That ${target} is already in use.` : "That already exists.",
+            ...(target ? { field: target } : {}),
+          },
+        });
+        return;
+      }
+      if (error.code === "P2034" || error.code === "P2028") {
+        // Serializable-isolation write conflict / transaction API error — the
+        // caller raced another request for the same row(s). Routes that can
+        // hit this under real concurrency (checkout's stock/idempotency
+        // paths) retry it themselves; this is the fallback for anywhere else
+        // that doesn't, so it still reads as "try again," not a server fault.
+        reply.status(503).send({ error: { code: "service_unavailable", message: "That's being updated by someone else right now — please try again." } });
+        return;
+      }
+    }
+    // Fastify's own errors (malformed JSON body, payload-too-large, etc.)
+    // carry a real statusCode that isn't 429 — surface it instead of always
+    // treating "not one of the cases above" as a server-side 500.
+    const statusCode = (error as { statusCode?: number }).statusCode;
+    if (typeof statusCode === "number" && statusCode >= 400 && statusCode < 500) {
+      reply.status(statusCode).send({ error: { code: "bad_request", message: error.message || "That request couldn't be understood." } });
       return;
     }
     request.log.error(error);
