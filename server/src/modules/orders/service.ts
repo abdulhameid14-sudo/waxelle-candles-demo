@@ -157,11 +157,19 @@ export async function ordersToCsv(opts: { status?: OrderStatus; q?: string }): P
   const orders = await prisma.order.findMany({ where, orderBy: { createdAt: "desc" } });
   const header = "order_number,customer_name,customer_email,status,payment_method,total_egp,created_at";
   const rows = orders.map((o) =>
-    [o.orderNumber, csvSafe(o.customerName), o.customerEmail, o.status, o.paymentMethod, (o.total / 100).toFixed(2), o.createdAt.toISOString()].join(","),
+    [o.orderNumber, csvSafe(o.customerName), csvSafe(o.customerEmail), o.status, o.paymentMethod, (o.total / 100).toFixed(2), o.createdAt.toISOString()].join(","),
   );
   return [header, ...rows].join("\n");
 }
 
+// customerName and customerEmail are checkout-customer-controlled. Without
+// this, a name like "=1+1+cmd|' /C calc'!A1" is only comma/quote-escaped —
+// the leading `=` survives and a spreadsheet app opening the export
+// evaluates it as a formula (classic CSV/DDE injection). Prefixing a
+// leading =, +, -, or @ with a single quote is the standard mitigation
+// (OWASP CSV Injection): spreadsheet apps then treat the cell as literal
+// text instead of a formula.
 function csvSafe(value: string): string {
-  return /[,"\n]/.test(value) ? `"${value.replace(/"/g, '""')}"` : value;
+  const guarded = /^[=+\-@]/.test(value) ? `'${value}` : value;
+  return /[,"\n]/.test(guarded) ? `"${guarded.replace(/"/g, '""')}"` : guarded;
 }
