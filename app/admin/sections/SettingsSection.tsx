@@ -143,7 +143,12 @@ export function SettingsSection() {
                   aria-label={t.label}
                   tabIndex={0}
                   onClick={() => !busy && save({ [t.key]: !on } as Partial<AdminSettings>, t.key)}
-                  onKeyDown={(e) => e.key === "Enter" && !busy && save({ [t.key]: !on } as Partial<AdminSettings>, t.key)}
+                  onKeyDown={(e) => {
+                    if ((e.key === "Enter" || e.key === " ") && !busy) {
+                      e.preventDefault();
+                      save({ [t.key]: !on } as Partial<AdminSettings>, t.key);
+                    }
+                  }}
                   style={{ display: "inline-flex", alignItems: "center", padding: 12, margin: -12, cursor: busy ? "default" : "pointer" }}
                 >
                   <span

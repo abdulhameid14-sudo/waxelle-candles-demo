@@ -131,7 +131,12 @@ export function ProductsSection() {
                   aria-label={`${p.name} live`}
                   tabIndex={0}
                   onClick={() => toggleLive(p)}
-                  onKeyDown={(e) => e.key === "Enter" && toggleLive(p)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      toggleLive(p);
+                    }
+                  }}
                   style={{ display: "inline-flex", alignItems: "center", padding: 12, margin: -12, cursor: "pointer" }}
                 >
                   <span
