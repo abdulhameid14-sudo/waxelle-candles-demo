@@ -114,6 +114,7 @@ export function ProductsSection() {
                   defaultValue={p.stock}
                   disabled={busyId === p.id}
                   onBlur={(e) => updateStock(p, Number(e.target.value))}
+                  aria-label={`${p.name} stock`}
                   style={{
                     width: 64,
                     padding: "10px 8px",

@@ -69,17 +69,20 @@ export function SettingsSection() {
           <div style={{ fontSize: 24 }}>Store</div>
           <div className="wx-form-row-2" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
             <input
+              aria-label="Store name"
               defaultValue={settings.storeName}
               onBlur={(e) => e.target.value !== settings.storeName && save({ storeName: e.target.value }, "storeName")}
               style={inputStyle}
             />
             <input
+              aria-label="Contact email"
               defaultValue={settings.contactEmail}
               onBlur={(e) => e.target.value !== settings.contactEmail && save({ contactEmail: e.target.value }, "contactEmail")}
               style={inputStyle}
             />
           </div>
           <input
+            aria-label="Studio address"
             defaultValue={settings.studioAddress}
             onBlur={(e) => e.target.value !== settings.studioAddress && save({ studioAddress: e.target.value }, "studioAddress")}
             style={inputStyle}
@@ -91,6 +94,7 @@ export function SettingsSection() {
           <div className="wx-form-row-2" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
             <input
               type="number"
+              aria-label="Flat shipping (EGP)"
               defaultValue={settings.flatShipping / 100}
               onBlur={(e) => {
                 const egp = Number(e.target.value);
@@ -100,6 +104,7 @@ export function SettingsSection() {
             />
             <input
               type="number"
+              aria-label="Free shipping threshold (EGP)"
               defaultValue={settings.freeShippingThreshold / 100}
               onBlur={(e) => {
                 const egp = Number(e.target.value);

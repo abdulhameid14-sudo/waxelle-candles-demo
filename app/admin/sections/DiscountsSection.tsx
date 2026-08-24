@@ -145,7 +145,7 @@ export function DiscountsSection() {
           style={{ ...inputStyle, letterSpacing: ".12em" }}
         />
         <div className="wx-form-row-2" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
-          <select value={form.type} onChange={(e) => update("type", e.target.value as AdminDiscount["type"])} style={inputStyle}>
+          <select aria-label="Discount type" value={form.type} onChange={(e) => update("type", e.target.value as AdminDiscount["type"])} style={inputStyle}>
             {(Object.keys(TYPE_LABELS) as AdminDiscount["type"][]).map((t) => (
               <option key={t} value={t}>
                 {TYPE_LABELS[t]}
@@ -161,8 +161,8 @@ export function DiscountsSection() {
           />
         </div>
         <div className="wx-form-row-2" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
-          <input type="date" value={form.startsAt} onChange={(e) => update("startsAt", e.target.value)} style={inputStyle} />
-          <input type="date" value={form.endsAt} onChange={(e) => update("endsAt", e.target.value)} style={inputStyle} />
+          <input type="date" aria-label="Starts on" value={form.startsAt} onChange={(e) => update("startsAt", e.target.value)} style={inputStyle} />
+          <input type="date" aria-label="Ends on" value={form.endsAt} onChange={(e) => update("endsAt", e.target.value)} style={inputStyle} />
         </div>
         <input placeholder="Minimum spend (EGP)" value={form.minSpend} onChange={(e) => update("minSpend", e.target.value)} style={inputStyle} />
         <label style={{ display: "flex", alignItems: "center", gap: 10, fontSize: 13, color: colors.textBody }}>
