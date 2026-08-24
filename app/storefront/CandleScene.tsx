@@ -96,6 +96,16 @@ export function CandleScene() {
     const host = hostRef.current;
     if (!host) return;
 
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      // Respect the OS-level preference rather than rendering the scene
+      // and just skipping the animation loop — this candle's whole point
+      // is a flickering flame and drifting particles, so "reduced motion"
+      // here means no 3D scene at all, same graceful degradation as the
+      // no-WebGL case below (gradient background stays, scent swatches
+      // still render from the JSX below this effect).
+      return;
+    }
+
     let renderer: THREE.WebGLRenderer;
     try {
       renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
