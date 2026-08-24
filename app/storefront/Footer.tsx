@@ -116,11 +116,6 @@ export function Footer() {
                 {l.label}
               </Link>
             ))}
-            {col.heading === "Company" && (
-              <Link href="/admin" className="wx-tap-pad" style={{ color: "rgba(253,248,240,.78)" }}>
-                Admin
-              </Link>
-            )}
           </div>
         ))}
       </div>

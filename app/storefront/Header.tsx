@@ -98,9 +98,6 @@ export function Header() {
         <Link href="/quiz" className="wx-icon-tap wx-icon-desktop-only" style={{ cursor: "pointer", color: colors.textBody }} title="Scent quiz">
           ♡
         </Link>
-        <Link href="/admin" className="wx-icon-tap wx-icon-desktop-only" style={{ cursor: "pointer", color: colors.textBody }} title="Admin">
-          ☼
-        </Link>
         <Link href="/cart" className="wx-icon-tap" style={{ position: "relative", cursor: "pointer", color: colors.textBody }} title="Cart">
           □
           <span
@@ -156,7 +153,7 @@ export function Header() {
           fontFamily: sans,
         }}
       >
-        {[...NAV_LINKS, { href: "/quiz", label: "Scent quiz" }, { href: "/admin", label: "Admin" }].map((link) => (
+        {[...NAV_LINKS, { href: "/quiz", label: "Scent quiz" }].map((link) => (
           <Link
             key={link.label}
             href={link.href}
