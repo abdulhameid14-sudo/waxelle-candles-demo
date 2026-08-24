@@ -138,4 +138,67 @@ describe("idempotent double-submit", () => {
     const stock = await prisma.product.findUniqueOrThrow({ where: { id: product.id } });
     expect(stock.stock).toBe(9); // decremented once, not twice
   });
+
+  // H3 regression test — the sequential test above (await one request, then
+  // the other) never exercises the actual race: both requests need to reach
+  // the Serializable transaction before either commits, so both initially
+  // see "no existing order for this key" via the pre-transaction lookup and
+  // both attempt to create one. Fire them truly concurrently with
+  // Promise.all (no await between dispatch) so the DB-level write conflict
+  // this depends on can actually happen.
+  it("under real concurrency, a losing request returns the winner's order instead of a 500", async () => {
+    const product = await seedProduct({ stock: 10 });
+    const payload = { lines: [{ productId: product.id, qty: 1 }], customer, paymentMethod: "instapay" as const };
+
+    const [a, b] = await Promise.all([
+      agent(app).post("/api/checkout").set("Idempotency-Key", "concurrent-key-1").send(payload),
+      agent(app).post("/api/checkout").set("Idempotency-Key", "concurrent-key-1").send(payload),
+    ]);
+
+    expect(a.status).toBe(201);
+    expect(b.status).toBe(201);
+    expect(a.body.data.id).toBe(b.body.data.id);
+    expect(a.body.data.orderNumber).toBe(b.body.data.orderNumber);
+
+    const orderCount = await prisma.order.count();
+    expect(orderCount).toBe(1);
+
+    const stock = await prisma.product.findUniqueOrThrow({ where: { id: product.id } });
+    expect(stock.stock).toBe(9); // decremented once, not twice
+  });
+});
+
+describe("concurrent stock contention", () => {
+  // H2 regression test — two requests racing for the very last unit. Data
+  // integrity (never oversold) was already covered by the sequential test
+  // above; what a sequential test can't catch is the losing side of a real
+  // race getting a raw 500 instead of the same clean 422 a sequential loser
+  // gets, since that failure mode only exists inside the Serializable
+  // transaction's write-conflict path.
+  it("under real concurrency for the last unit, the loser gets a clean out-of-stock error, not a 500", async () => {
+    const product = await seedProduct({ stock: 1 });
+    const payloadFor = (email: string) => ({
+      lines: [{ productId: product.id, qty: 1 }],
+      customer: { ...customer, email },
+      paymentMethod: "instapay" as const,
+    });
+
+    const [a, b] = await Promise.all([
+      agent(app).post("/api/checkout").send(payloadFor("race-a@test.com")),
+      agent(app).post("/api/checkout").send(payloadFor("race-b@test.com")),
+    ]);
+
+    const [winner, loser] = a.status === 201 ? [a, b] : [b, a];
+
+    expect(winner.status).toBe(201);
+    expect(loser.status).toBe(422);
+    expect(loser.body.error.field).toBe("qty");
+    expect(loser.body.error.code).not.toBe("internal_error");
+
+    const orderCount = await prisma.order.count();
+    expect(orderCount).toBe(1);
+
+    const stock = await prisma.product.findUniqueOrThrow({ where: { id: product.id } });
+    expect(stock.stock).toBe(0); // never negative
+  });
 });
