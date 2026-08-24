@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Footer } from "../../storefront/Footer";
 import { fonts } from "../../storefront/fonts-wrapper";
@@ -6,6 +7,24 @@ import { ErrorNote } from "../../storefront/Skeleton";
 import { colors, sans } from "../../storefront/theme";
 import { ApiClientError, getProduct, type ProductDetail } from "../../lib/api";
 import { ProductPageClient } from "./ProductPageClient";
+
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const { slug } = await params;
+  try {
+    // Next dedupes identical fetch() calls within one request, so this
+    // doesn't cost a second round-trip on top of the one in the page
+    // component below.
+    const product = await getProduct(slug);
+    const description = product.description || `${product.name} — hand-poured by Waxelle.`;
+    return {
+      title: product.name,
+      description,
+      openGraph: { title: product.name, description, images: product.image ? [product.image] : undefined },
+    };
+  } catch {
+    return { title: "Candle not found" };
+  }
+}
 
 async function loadProduct(slug: string): Promise<ProductDetail | string> {
   try {

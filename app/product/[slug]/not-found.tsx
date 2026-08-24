@@ -1,8 +1,11 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { Footer } from "../../storefront/Footer";
 import { fonts } from "../../storefront/fonts-wrapper";
 import { Header } from "../../storefront/Header";
 import { colors, sans, serif } from "../../storefront/theme";
+
+export const metadata: Metadata = { title: "Candle not found" };
 
 export default function ProductNotFound() {
   return (
