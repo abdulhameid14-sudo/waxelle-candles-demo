@@ -51,7 +51,7 @@ export default function QuizPage() {
     <div className={fonts} style={{ background: colors.bg, color: colors.ink, fontFamily: sans }}>
       <Header />
       <section className="wx-section" style={{ padding: "70px 56px 100px", maxWidth: 760, margin: "0 auto" }}>
-        <span style={{ fontSize: 11, letterSpacing: ".36em", textTransform: "uppercase", color: colors.gold, fontFamily: sans }}>Scent quiz</span>
+        <span style={{ fontSize: 11, letterSpacing: ".36em", textTransform: "uppercase", color: colors.goldText, fontFamily: sans }}>Scent quiz</span>
         <h1 style={{ margin: "14px 0 40px", fontFamily: serif, fontWeight: 300, fontSize: "clamp(32px, 6vw, 44px)" }}>Find your Waxelle</h1>
 
         {!results && (
@@ -62,7 +62,10 @@ export default function QuizPage() {
                 {SCENT_OPTIONS.map((o) => (
                   <button key={o.value} onClick={() => setScent(o.value)} style={{ ...chipStyle(scent === o.value), textAlign: "left", padding: "16px 20px" }}>
                     <div>{o.label}</div>
-                    <div style={{ fontSize: 11, opacity: 0.75, marginTop: 4, textTransform: "none", letterSpacing: 0 }}>{o.note}</div>
+                    {/* opacity:0.75 previously dimmed this below AA contrast against its
+                        inherited color in both button states — drop the opacity instead
+                        of picking a new color, so the visual delta stays minimal. */}
+                    <div style={{ fontSize: 11, marginTop: 4, textTransform: "none", letterSpacing: 0 }}>{o.note}</div>
                   </button>
                 ))}
               </div>
