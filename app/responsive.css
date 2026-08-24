@@ -1,0 +1,364 @@
+/* Waxelle responsive layer.
+   Breakpoints: mobile 360-479, large-mobile 480-639, tablet 640-1023,
+   desktop 1024-1439 (default/no query), large-desktop 1440+.
+   Rule of thumb: components are styled desktop-first inline; this file only
+   overrides layout (columns, direction, visibility, sizing) at narrower widths. */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+/* overflow-x must be set on only ONE of html/body — setting it on both
+   turns the other into an implicit scroll container and breaks
+   position: sticky (e.g. the header) for every descendant. */
+body {
+  overflow-x: hidden;
+  max-width: 100%;
+}
+
+img,
+svg {
+  max-width: 100%;
+}
+
+/* ---------- Storefront header / nav ---------- */
+
+.wx-nav-toggle {
+  display: none;
+}
+
+.wx-nav-mobile {
+  display: none;
+}
+
+@media (max-width: 1023px) {
+  .wx-header {
+    padding-left: 20px !important;
+    padding-right: 20px !important;
+    gap: 16px !important;
+  }
+  .wx-nav-links {
+    display: none !important;
+  }
+  .wx-nav-toggle {
+    display: inline-flex !important;
+  }
+  .wx-header-icons {
+    gap: 16px !important;
+  }
+  .wx-nav-mobile.wx-open {
+    display: flex !important;
+  }
+}
+
+@media (max-width: 479px) {
+  .wx-header {
+    padding-left: 16px !important;
+    padding-right: 16px !important;
+  }
+}
+
+@media (max-width: 639px) {
+  .wx-header-cta {
+    display: none !important;
+  }
+}
+
+/* ---------- Generic section padding / grid helpers (storefront) ---------- */
+
+@media (max-width: 1023px) {
+  .wx-section {
+    padding-left: 32px !important;
+    padding-right: 32px !important;
+  }
+  .wx-section-tight {
+    padding-top: 56px !important;
+    padding-bottom: 56px !important;
+  }
+}
+
+@media (max-width: 639px) {
+  .wx-section {
+    padding-left: 20px !important;
+    padding-right: 20px !important;
+  }
+  .wx-section-tight {
+    padding-top: 40px !important;
+    padding-bottom: 40px !important;
+  }
+}
+
+/* 4/3 columns -> 2 -> 1 */
+@media (max-width: 1023px) {
+  .wx-grid-4-2-1,
+  .wx-grid-3-2-1,
+  .wx-grid-shop {
+    grid-template-columns: repeat(2, 1fr) !important;
+  }
+}
+@media (max-width: 479px) {
+  .wx-grid-shop {
+    grid-template-columns: 1fr !important;
+  }
+}
+@media (max-width: 639px) {
+  .wx-grid-4-2-1,
+  .wx-grid-3-2-1,
+  .wx-grid-2-1 {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+/* hero feature strip: add row dividers once it wraps to 2 or 1 columns */
+@media (max-width: 1023px) {
+  .wx-feature-strip > div:nth-child(1),
+  .wx-feature-strip > div:nth-child(2) {
+    border-bottom: 1px solid rgba(176, 141, 63, 0.18);
+  }
+}
+@media (max-width: 639px) {
+  .wx-feature-strip > div:nth-child(3) {
+    border-bottom: 1px solid rgba(176, 141, 63, 0.18);
+  }
+}
+
+/* two-column layouts (image+text, form+aside) stack below tablet */
+@media (max-width: 1023px) {
+  .wx-stack-tablet {
+    grid-template-columns: 1fr !important;
+  }
+  .wx-about-media {
+    min-height: 320px !important;
+  }
+  .wx-contact-aside {
+    padding-left: 0 !important;
+    border-left: none !important;
+    padding-top: 32px;
+    border-top: 1px solid rgba(176, 141, 63, 0.28);
+  }
+}
+@media (max-width: 639px) {
+  .wx-about-media {
+    min-height: 240px !important;
+  }
+}
+@media (max-width: 639px) {
+  .wx-stack-mobile {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+/* form field pairs collapse to one column on small mobile */
+@media (max-width: 479px) {
+  .wx-form-row-2 {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+/* ---------- Hero ---------- */
+
+@media (max-width: 1023px) {
+  .wx-hero-grid {
+    grid-template-columns: 1fr !important;
+    padding: 56px 32px !important;
+    gap: 48px !important;
+  }
+}
+@media (max-width: 639px) {
+  .wx-hero-grid {
+    padding: 48px 20px !important;
+  }
+  .wx-hero-scroll {
+    display: none !important;
+  }
+  .wx-hero-actions {
+    flex-direction: column !important;
+    align-items: stretch !important;
+  }
+  .wx-hero-actions a {
+    text-align: center !important;
+  }
+}
+
+/* ---------- Reels ---------- */
+
+@media (max-width: 1023px) {
+  .wx-grid-reels {
+    grid-template-columns: repeat(3, 1fr) !important;
+  }
+}
+@media (max-width: 639px) {
+  .wx-grid-reels {
+    grid-template-columns: repeat(2, 1fr) !important;
+  }
+}
+
+/* ---------- Collections mosaic ---------- */
+
+@media (max-width: 1023px) {
+  .wx-grid-collections {
+    grid-template-columns: repeat(2, 1fr) !important;
+  }
+  .wx-grid-collections > * {
+    grid-column: span 1 !important;
+    height: 260px !important;
+  }
+}
+@media (max-width: 639px) {
+  .wx-grid-collections {
+    grid-template-columns: 1fr !important;
+  }
+  .wx-grid-collections > * {
+    height: 220px !important;
+  }
+}
+
+/* ---------- Footer ---------- */
+
+@media (max-width: 1023px) {
+  .wx-footer-grid {
+    grid-template-columns: 1fr 1fr !important;
+    gap: 32px !important;
+  }
+  .wx-footer-grid > div:first-child {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 639px) {
+  .wx-footer-grid {
+    grid-template-columns: 1fr !important;
+  }
+  .wx-footer-bottom {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 14px !important;
+  }
+}
+
+/* ---------- Tap targets (mobile only — desktop hit areas unchanged) ---------- */
+
+@media (max-width: 1023px) {
+  .wx-icon-tap {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .wx-tap-pad {
+    display: inline-block;
+    padding: 12px 0;
+  }
+  .wx-qty-btn {
+    width: 44px !important;
+    height: 44px !important;
+  }
+}
+
+/* ---------- Admin shell / sidebar drawer ---------- */
+
+.wx-admin-sidebar-toggle {
+  display: none;
+}
+.wx-admin-scrim {
+  display: none;
+}
+
+@media (max-width: 1023px) {
+  .wx-admin-shell {
+    grid-template-columns: 1fr !important;
+  }
+  .wx-admin-sidebar {
+    position: fixed !important;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: 268px !important;
+    max-width: 82vw;
+    z-index: 200;
+    transform: translateX(-100%);
+    transition: transform 0.25s ease;
+    overflow-y: auto;
+  }
+  .wx-admin-sidebar.wx-open {
+    transform: translateX(0);
+  }
+  .wx-admin-sidebar-toggle {
+    display: inline-flex !important;
+  }
+  .wx-admin-scrim.wx-open {
+    display: block !important;
+    position: fixed;
+    inset: 0;
+    background: rgba(30, 26, 46, 0.45);
+    z-index: 150;
+  }
+  .wx-admin-header {
+    padding-left: 20px !important;
+    padding-right: 20px !important;
+    flex-wrap: wrap;
+    row-gap: 12px;
+  }
+}
+
+@media (max-width: 639px) {
+  .wx-admin-content {
+    padding: 20px 16px 36px !important;
+  }
+}
+
+/* ---------- Admin tables: contained horizontal scroll on mobile ---------- */
+
+@media (max-width: 1023px) {
+  .wx-table-scroll {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .wx-table-scroll > .wx-table-min {
+    min-width: 760px;
+  }
+}
+
+/* ---------- Admin two-column panels stack below tablet ---------- */
+
+@media (max-width: 1023px) {
+  .wx-admin-two-col {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+/* ---------- Cart / order line rows ---------- */
+
+@media (max-width: 1023px) {
+  .wx-cart-summary {
+    position: static !important;
+  }
+}
+@media (max-width: 479px) {
+  .wx-cart-line {
+    grid-template-columns: 64px 1fr auto !important;
+    gap: 12px !important;
+  }
+  .wx-cart-line-img {
+    width: 64px !important;
+    height: 64px !important;
+  }
+}
+
+/* ---------- Review / order line cards stack their row below mobile ---------- */
+
+@media (max-width: 639px) {
+  .wx-card-row {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+  }
+  .wx-card-row-actions {
+    flex-direction: row !important;
+    align-self: stretch !important;
+  }
+  .wx-card-row-actions button {
+    flex: 1;
+  }
+}

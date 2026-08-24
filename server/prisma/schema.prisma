@@ -1,0 +1,366 @@
+// Waxelle Candles — backend data model.
+// Money is stored as integer piastres everywhere (EGP 320 -> 32000).
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ---------- Admin / auth ----------
+
+model AdminUser {
+  id                  String     @id @default(cuid())
+  email               String     @unique
+  passwordHash        String
+  name                String?
+  failedLoginAttempts Int        @default(0)
+  lockedUntil         DateTime?
+  createdAt           DateTime   @default(now())
+  updatedAt           DateTime   @updatedAt
+  sessions            Session[]
+  auditLogs           AuditLog[]
+}
+
+model Session {
+  id          String    @id @default(cuid())
+  token       String    @unique
+  adminUserId String
+  adminUser   AdminUser @relation(fields: [adminUserId], references: [id], onDelete: Cascade)
+  expiresAt   DateTime
+  createdAt   DateTime  @default(now())
+}
+
+// ---------- Catalog ----------
+
+enum ProductCategory {
+  coconut
+  bouquets
+  galaxy
+  lotion
+  novelty
+  gifts
+}
+
+enum ProductBadge {
+  best_seller
+  new
+  seasonal
+  made_to_order
+}
+
+model Product {
+  id             String            @id @default(cuid())
+  slug           String            @unique
+  name           String
+  category       ProductCategory
+  price          Int
+  compareAtPrice Int?
+  scentNotes     String
+  description    String
+  burnTimeHours  Int?
+  stock          Int               @default(0)
+  isLive         Boolean           @default(true)
+  badge          ProductBadge?
+  sortWeight     Int               @default(0)
+  ratingAverage  Float             @default(0)
+  ratingCount    Int               @default(0)
+  deletedAt      DateTime?
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
+  images         ProductImage[]
+  variants       ProductVariant[]
+  collections    CollectionProduct[]
+  reviews        Review[]
+  orderLines     OrderLine[]
+
+  @@index([category])
+  @@index([isLive])
+}
+
+model ProductImage {
+  id         String  @id @default(cuid())
+  productId  String
+  product    Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  storageKey String
+  alt        String  @default("")
+  position   Int     @default(0)
+
+  @@index([productId, position])
+}
+
+model ProductVariant {
+  id         String  @id @default(cuid())
+  productId  String
+  product    Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  name       String
+  priceDelta Int     @default(0)
+  stock      Int     @default(0)
+}
+
+model Collection {
+  id         String              @id @default(cuid())
+  slug       String              @unique
+  title      String
+  subtitle   String?
+  heroImage  String
+  sortWeight Int                 @default(0)
+  createdAt  DateTime            @default(now())
+  updatedAt  DateTime            @updatedAt
+  products   CollectionProduct[]
+}
+
+model CollectionProduct {
+  collectionId String
+  collection   Collection @relation(fields: [collectionId], references: [id], onDelete: Cascade)
+  productId    String
+  product      Product    @relation(fields: [productId], references: [id], onDelete: Cascade)
+  position     Int        @default(0)
+
+  @@id([collectionId, productId])
+}
+
+// ---------- Customers ----------
+
+model Customer {
+  id          String   @id @default(cuid())
+  name        String
+  email       String
+  phone       String
+  city        String?
+  governorate String?
+  isWholesale Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  orders      Order[]
+  reviews     Review[]
+
+  @@unique([email, phone])
+}
+
+// ---------- Orders ----------
+
+enum OrderStatus {
+  pending
+  packed
+  shipped
+  delivered
+  cancelled
+  refunded
+}
+
+enum PaymentMethod {
+  cod
+  card
+  instapay
+}
+
+enum PaymentStatus {
+  unpaid
+  paid
+  refunded
+}
+
+model Order {
+  id            String        @id @default(cuid())
+  seq           Int           @default(autoincrement())
+  orderNumber   String        @unique
+  customerId    String?
+  customer      Customer?     @relation(fields: [customerId], references: [id])
+
+  // Snapshot at time of order — never live-joined, address history must not mutate.
+  customerName  String
+  customerEmail String
+  customerPhone String
+  addressLine   String
+  city          String
+  governorate   String
+
+  subtotal      Int
+  discountTotal Int           @default(0)
+  shippingTotal Int
+  codFee        Int           @default(0)
+  total         Int
+
+  status        OrderStatus   @default(pending)
+  paymentMethod PaymentMethod
+  paymentStatus PaymentStatus @default(unpaid)
+
+  giftNote      String?
+  isGift        Boolean       @default(false)
+  discountCode  String?
+
+  estimatedShipDate       DateTime?
+  estimatedDeliveryWindow String?
+
+  idempotencyKey String?      @unique
+
+  packedAt    DateTime?
+  shippedAt   DateTime?
+  deliveredAt DateTime?
+  cancelledAt DateTime?
+  refundedAt  DateTime?
+
+  createdAt DateTime    @default(now())
+  updatedAt DateTime    @updatedAt
+  lines     OrderLine[]
+
+  @@index([status])
+  @@index([customerEmail])
+}
+
+model OrderLine {
+  id        String   @id @default(cuid())
+  orderId   String
+  order     Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId String?
+  product   Product? @relation(fields: [productId], references: [id])
+  variantId String?
+
+  // Snapshot at time of order.
+  name      String
+  unitPrice Int
+  qty       Int
+  imageKey  String?
+}
+
+// ---------- Discounts ----------
+
+enum DiscountType {
+  percent
+  fixed
+  free_shipping
+  gift_with_order
+}
+
+model Discount {
+  id             String       @id @default(cuid())
+  code           String       @unique
+  type           DiscountType
+  value          Int          @default(0)
+  startsAt       DateTime?
+  endsAt         DateTime?
+  minSpend       Int?
+  firstOrderOnly Boolean      @default(false)
+  usageLimit     Int?
+  usedCount      Int          @default(0)
+  disabled       Boolean      @default(false)
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+}
+
+// ---------- Reviews ----------
+
+enum ReviewStatus {
+  pending
+  approved
+  rejected
+}
+
+model Review {
+  id         String       @id @default(cuid())
+  productId  String
+  product    Product      @relation(fields: [productId], references: [id], onDelete: Cascade)
+  customerId String?
+  customer   Customer?    @relation(fields: [customerId], references: [id])
+  authorName String
+  email      String
+  rating     Int
+  body       String
+  photo      String?
+  status     ReviewStatus @default(pending)
+  orderId    String?
+  createdAt  DateTime     @default(now())
+  updatedAt  DateTime     @updatedAt
+
+  @@index([productId, status])
+  @@index([status])
+}
+
+// ---------- Enquiries / quiz / newsletter ----------
+
+enum EnquiryOccasion {
+  wedding
+  birthday
+  corporate
+  other
+}
+
+enum EnquiryStatus {
+  new
+  replied
+  won
+  lost
+}
+
+model Enquiry {
+  id        String          @id @default(cuid())
+  name      String
+  email     String
+  occasion  EnquiryOccasion
+  message   String
+  quantity  Int?
+  status    EnquiryStatus   @default(new)
+  createdAt DateTime        @default(now())
+  updatedAt DateTime        @updatedAt
+}
+
+model QuizResponse {
+  id                    String   @id @default(cuid())
+  answers               Json
+  recommendedProductIds String[]
+  email                 String?
+  createdAt             DateTime @default(now())
+}
+
+model NewsletterSubscriber {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  confirmed    Boolean  @default(false)
+  confirmToken String   @unique
+  createdAt    DateTime @default(now())
+}
+
+// ---------- Settings (single row) ----------
+
+model Settings {
+  id                     Int      @id @default(1)
+  storeName              String
+  contactEmail           String
+  studioAddress          String
+  currency               String   @default("EGP")
+  timezone               String   @default("Africa/Cairo")
+  flatShipping           Int      @default(7000)
+  freeShippingThreshold  Int      @default(150000)
+  deliveryCairoDays      Int      @default(2)
+  deliveryDeltaDays      Int      @default(3)
+  deliveryUpperEgyptDays Int      @default(4)
+  pourDays               String[] @default(["tuesday", "thursday"])
+  acceptingOrders        Boolean  @default(true)
+  giftNoteEnabled        Boolean  @default(true)
+  codEnabled             Boolean  @default(true)
+  studioPickupEnabled    Boolean  @default(false)
+  lowStockAlerts         Boolean  @default(true)
+  codFee                 Int      @default(2000)
+  lowStockThreshold      Int      @default(5)
+  updatedAt              DateTime @updatedAt
+}
+
+// ---------- Audit ----------
+
+model AuditLog {
+  id          String     @id @default(cuid())
+  adminUserId String?
+  adminUser   AdminUser? @relation(fields: [adminUserId], references: [id])
+  action      String
+  entity      String
+  entityId    String?
+  before      Json?
+  after       Json?
+  createdAt   DateTime   @default(now())
+
+  @@index([entity, entityId])
+}

@@ -1,0 +1,88 @@
+import type { CSSProperties } from "react";
+
+export const colors = {
+  bg: "#F7F3EC",
+  ink: "#1E1A2E",
+  cream: "#FBF8F2",
+  gold: "#A98442",
+  goldLight: "#D9C08A",
+  border: "#E7E1D6",
+  borderLight: "#EDE7DC",
+  borderInput: "#DED7C9",
+  textMuted: "#6B6577",
+  textMuted2: "#7A7488",
+  textBody: "#4A4459",
+  textDark: "#3A3548",
+  green: "#2E6F62",
+  greenBg: "#E4EDEA",
+  amber: "#7A6534",
+  amberBg: "#F1E9DC",
+  amberText: "#8A6A33",
+  purple: "#4A3F6B",
+  purpleBg: "#EDEAF2",
+  red: "#8C3B3B",
+} as const;
+
+export const font = "Arial, Helvetica, sans-serif";
+
+export const inputStyle: CSSProperties = {
+  fontFamily: font,
+  fontSize: 14,
+  padding: "13px 15px",
+  border: `1px solid ${colors.borderInput}`,
+  background: colors.cream,
+  color: colors.ink,
+};
+
+export const labelButtonStyle: CSSProperties = {
+  fontFamily: font,
+  fontSize: 11,
+  letterSpacing: ".2em",
+  textTransform: "uppercase",
+  cursor: "pointer",
+};
+
+export function tabStyle(active: boolean): CSSProperties {
+  return {
+    fontFamily: font,
+    fontSize: 11,
+    letterSpacing: ".16em",
+    textTransform: "uppercase",
+    padding: "13px 18px",
+    cursor: "pointer",
+    border: `1px solid ${active ? colors.ink : colors.borderInput}`,
+    background: active ? colors.ink : "transparent",
+    color: active ? "#EFE3C8" : colors.textBody,
+  };
+}
+
+const pillBase: CSSProperties = {
+  padding: "6px 14px",
+  borderRadius: 2,
+  fontSize: 11,
+  letterSpacing: ".14em",
+  textTransform: "uppercase",
+};
+
+export const statusPill: Record<string, CSSProperties> = {
+  pending: { ...pillBase, background: colors.amberBg, color: colors.amber },
+  packed: { ...pillBase, background: colors.purpleBg, color: colors.purple },
+  shipped: { ...pillBase, background: colors.purpleBg, color: colors.purple },
+  delivered: { ...pillBase, background: colors.greenBg, color: colors.green },
+  cancelled: { ...pillBase, background: colors.borderLight, color: colors.textMuted2 },
+  refunded: { ...pillBase, background: colors.borderLight, color: colors.red },
+};
+
+export const segmentPill: Record<string, CSSProperties> = {
+  vip: { ...pillBase, background: colors.amberBg, color: colors.amber },
+  repeat: { ...pillBase, background: colors.greenBg, color: colors.green },
+  new: { ...pillBase, background: colors.purpleBg, color: colors.purple },
+  wholesale: { ...pillBase, background: colors.ink, color: colors.goldLight },
+};
+
+export const codePill: Record<string, CSSProperties> = {
+  active: { ...pillBase, background: colors.greenBg, color: colors.green },
+  expired: { ...pillBase, background: colors.borderLight, color: colors.textMuted2 },
+  disabled: { ...pillBase, background: colors.borderLight, color: colors.textMuted2 },
+  scheduled: { ...pillBase, background: colors.amberBg, color: colors.amber },
+};
