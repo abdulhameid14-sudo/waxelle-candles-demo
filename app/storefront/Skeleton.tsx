@@ -14,7 +14,7 @@ export function SkeletonBlock({ style }: { style?: CSSProperties }) {
   );
 }
 
-export function ErrorNote({ message }: { message: string }) {
+export function ErrorNote({ message, onRetry }: { message: string; onRetry?: () => void }) {
   return (
     <div
       style={{
@@ -25,9 +25,22 @@ export function ErrorNote({ message }: { message: string }) {
         fontSize: 13,
         fontFamily: sans,
         lineHeight: 1.6,
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "space-between",
+        gap: 16,
+        flexWrap: "wrap",
       }}
     >
-      {message}
+      <span>{message}</span>
+      {onRetry && (
+        <button
+          onClick={onRetry}
+          style={{ background: "none", border: "1px solid #8C3B3B", color: "#8C3B3B", padding: "6px 14px", fontSize: 12, cursor: "pointer", fontFamily: sans, flexShrink: 0 }}
+        >
+          Try again
+        </button>
+      )}
     </div>
   );
 }

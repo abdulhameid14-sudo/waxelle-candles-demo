@@ -10,6 +10,7 @@ interface CartContextValue {
   priced: PricedCart | null;
   loading: boolean;
   error: string | null;
+  retry: () => void;
   count: number;
   addLine: (productId: string, qty?: number, variantId?: string) => void;
   removeLine: (productId: string, variantId?: string) => void;
@@ -33,6 +34,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [hydrated, setHydrated] = useState(false);
+  const [retryTick, setRetryTick] = useState(0);
 
   useEffect(() => {
     try {
@@ -78,7 +80,9 @@ export function CartProvider({ children }: { children: ReactNode }) {
     return () => {
       cancelled = true;
     };
-  }, [lines, code, hydrated]);
+  }, [lines, code, hydrated, retryTick]);
+
+  const retry = useCallback(() => setRetryTick((n) => n + 1), []);
 
   const addLine = useCallback((productId: string, qty = 1, variantId?: string) => {
     setLines((prev) => {
@@ -114,6 +118,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
     priced,
     loading,
     error,
+    retry,
     count,
     addLine,
     removeLine,

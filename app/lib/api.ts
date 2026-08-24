@@ -21,11 +21,22 @@ interface ListEnvelope<T> {
 }
 
 async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(`${API_URL}${path}`, {
-    ...init,
-    credentials: "include",
-    headers: { "Content-Type": "application/json", ...(init?.headers ?? {}) },
-  });
+  let res: Response;
+  try {
+    res = await fetch(`${API_URL}${path}`, {
+      ...init,
+      credentials: "include",
+      headers: { "Content-Type": "application/json", ...(init?.headers ?? {}) },
+    });
+  } catch {
+    // A transport-level failure (offline, DNS, connection refused, CORS) —
+    // not an HTTP error status — throws a raw native error whose .message
+    // (e.g. "Failed to fetch") every caller's `err instanceof Error ?
+    // err.message : "..."` fallback was surfacing verbatim to users. Wrap
+    // it the same way an HTTP error is wrapped, so every caller's existing
+    // handling gets a friendly message for free.
+    throw new ApiClientError(0, "network_error", "Couldn't connect — check your connection and try again.");
+  }
   const isJson = res.headers.get("content-type")?.includes("application/json");
   const body = isJson ? await res.json().catch(() => null) : await res.text();
   if (!res.ok) {

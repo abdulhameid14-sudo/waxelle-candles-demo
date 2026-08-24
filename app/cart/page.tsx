@@ -11,7 +11,7 @@ import { ErrorNote, SkeletonBlock } from "../storefront/Skeleton";
 import { colors, inputStyle, sans, serif } from "../storefront/theme";
 
 export default function CartPage() {
-  const { lines, priced, loading, error, removeLine, setQty, code, applyCode, removeCode } = useCart();
+  const { lines, priced, loading, error, retry, removeLine, setQty, code, applyCode, removeCode } = useCart();
   const [codeInput, setCodeInput] = useState(code ?? "");
 
   return (
@@ -41,7 +41,12 @@ export default function CartPage() {
         {lines.length > 0 && (
           <div className="wx-stack-tablet" style={{ display: "grid", gridTemplateColumns: "1fr 360px", gap: 50, alignItems: "start" }}>
             <div style={{ display: "flex", flexDirection: "column", gap: 0 }}>
-              {error && <ErrorNote message={error} />}
+              {error && <ErrorNote message={error} onRetry={retry} />}
+              {error && !priced && (
+                <p style={{ padding: "16px 0", fontSize: 13, color: colors.textMuted, fontFamily: sans }}>
+                  {lines.length} item{lines.length === 1 ? "" : "s"} still in your cart — they haven&apos;t been lost, we just couldn&apos;t reach the server to show details or a price.
+                </p>
+              )}
               {loading && !priced && <SkeletonBlock style={{ height: 300, marginTop: 12 }} />}
               {priced?.lines.map((line) => (
                 <div
