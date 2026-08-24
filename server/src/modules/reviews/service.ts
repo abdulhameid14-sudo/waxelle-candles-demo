@@ -40,6 +40,13 @@ export async function submitReview(input: {
   const product = await prisma.product.findUnique({ where: { id: input.productId } });
   if (!product) throw ApiError.notFound("We couldn't find that product.");
 
+  // This checks "does an order for this product exist under this email" —
+  // it's real signal, but it's NOT identity verification: review submission
+  // has no auth, so anyone can type any email and inherit its order history.
+  // The public-facing label reflects that (see Reviews.tsx: "Purchase on
+  // file", not "Verified purchase") — real ownership verification would
+  // need an auth/magic-link flow this guest-checkout store doesn't have,
+  // which is a bigger feature than this label-honesty fix.
   const order = await prisma.order.findFirst({
     where: { customerEmail: input.email, lines: { some: { productId: input.productId } } },
   });

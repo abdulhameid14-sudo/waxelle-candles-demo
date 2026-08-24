@@ -108,7 +108,10 @@ export function Reviews() {
                   <div style={{ display: "flex", flexDirection: "column" }}>
                     <span style={{ fontSize: 13, fontFamily: sans }}>{r.authorName}</span>
                     {r.verifiedPurchase && (
-                      <span style={{ fontSize: 11, color: "rgba(253,248,240,.55)", letterSpacing: ".08em", fontFamily: sans }}>Verified purchase</span>
+                      // Reflects a matching order on file for the submitted email — review
+                      // submission has no auth, so this isn't identity-verified. See
+                      // server/src/modules/reviews/service.ts for the full rationale.
+                      <span style={{ fontSize: 11, color: "rgba(253,248,240,.55)", letterSpacing: ".08em", fontFamily: sans }}>Purchase on file</span>
                     )}
                   </div>
                 </div>
