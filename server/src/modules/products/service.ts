@@ -3,7 +3,7 @@ import { ApiError } from "../../shared/http.js";
 import type { Pagination } from "../../shared/http.js";
 import { prisma } from "../../shared/prisma.js";
 import { storage } from "../../shared/storage.js";
-import { writeAuditLog } from "../../shared/audit.js";
+import { pickChanged, writeAuditLog } from "../../shared/audit.js";
 
 type ProductWithMedia = Product & { images: ProductImage[]; variants: ProductVariant[] };
 
@@ -121,7 +121,7 @@ export async function updateProduct(adminUserId: string, id: string, input: Part
   const before = await prisma.product.findUnique({ where: { id } });
   if (!before) throw ApiError.notFound();
   const product = await prisma.product.update({ where: { id }, data: input, include: { images: true, variants: true } });
-  await writeAuditLog({ adminUserId, action: "update", entity: "Product", entityId: id, before, after: input });
+  await writeAuditLog({ adminUserId, action: "update", entity: "Product", entityId: id, before: pickChanged(before, input), after: input });
   return toProductDetail(product);
 }
 

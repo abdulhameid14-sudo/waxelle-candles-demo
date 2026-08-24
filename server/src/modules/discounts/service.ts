@@ -1,7 +1,7 @@
 import type { Discount, DiscountType } from "@prisma/client";
 import { ApiError, type Pagination } from "../../shared/http.js";
 import { prisma } from "../../shared/prisma.js";
-import { writeAuditLog } from "../../shared/audit.js";
+import { pickChanged, writeAuditLog } from "../../shared/audit.js";
 
 export type DiscountState = "scheduled" | "active" | "expired" | "disabled";
 
@@ -51,7 +51,7 @@ export async function updateDiscount(adminUserId: string, id: string, input: Par
   if (!before) throw ApiError.notFound();
   const data = { ...input, ...(input.code ? { code: input.code.trim().toUpperCase() } : {}) };
   const discount = await prisma.discount.update({ where: { id }, data });
-  await writeAuditLog({ adminUserId, action: "update", entity: "Discount", entityId: id, before, after: input });
+  await writeAuditLog({ adminUserId, action: "update", entity: "Discount", entityId: id, before: pickChanged(before, input), after: input });
   return present(discount);
 }
 
