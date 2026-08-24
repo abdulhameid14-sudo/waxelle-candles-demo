@@ -44,6 +44,21 @@ MinIO by default in dev.
 | `npm run build` / `start` | Production build + run |
 | `npm run prisma:studio` | Browse the database |
 
+## Before deploying
+
+- [ ] `NODE_ENV=production` is actually set in the deploy environment. The
+      admin session cookie's `Secure` flag (`src/shared/auth.ts`,
+      `sessionCookieOptions()`) is gated on this — correct code, but silent
+      if `NODE_ENV` is wrong: the cookie would ship without `Secure` over
+      plain HTTP with no error or warning anywhere. Verify after deploying
+      with `curl -i` on `/api/admin/login` and check the `Set-Cookie`
+      header includes `Secure`.
+- [ ] `SESSION_SECRET` is a real random value (`openssl rand -hex 32`), not
+      the `.env.example` default.
+- [ ] `CORS_ORIGIN` points at the real production frontend origin.
+- [ ] `MAIL_DRIVER` is set to `resend` (or your real provider) with a valid
+      API key — `console` (the dev default) only logs emails to stdout.
+
 ## Structure
 
 ```
