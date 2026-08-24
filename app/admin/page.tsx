@@ -69,7 +69,7 @@ export default function AdminHome() {
       <div className={`wx-admin-scrim${sidebarOpen ? " wx-open" : ""}`} onClick={() => setSidebarOpen(false)} />
       <Sidebar page={page} onNavigate={navigate} open={sidebarOpen} />
 
-      <main style={{ display: "flex", flexDirection: "column", minWidth: 0 }}>
+      <div style={{ display: "flex", flexDirection: "column", minWidth: 0 }}>
         <Header page={page} adminName={admin.name ?? admin.email} onSignOut={signOut} onToggleSidebar={() => setSidebarOpen((v) => !v)} />
 
         <div className="wx-admin-content" style={{ padding: "30px 34px 48px", display: "flex", flexDirection: "column", gap: 26 }}>
@@ -94,7 +94,7 @@ export default function AdminHome() {
 
           {page === "Settings" && <SettingsSection />}
         </div>
-      </main>
+      </div>
     </div>
   );
 }
