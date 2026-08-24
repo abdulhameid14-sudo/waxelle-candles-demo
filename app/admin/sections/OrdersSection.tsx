@@ -12,7 +12,7 @@ import {
 } from "../../lib/api";
 import { CoverImage } from "../../storefront/CoverImage";
 import { ErrorNote, SkeletonBlock } from "../../storefront/Skeleton";
-import { colors, font, statusPill, tabStyle } from "../theme";
+import { colors, font, inputStyle, statusPill, tabStyle } from "../theme";
 import type { OrderStatus } from "../types";
 
 const STATUS_TABS: ("All" | OrderStatus)[] = ["All", "pending", "packed", "shipped", "delivered", "cancelled", "refunded"];
@@ -38,12 +38,19 @@ export function OrdersSection({ tab, onTabChange, sel, onSelect }: OrdersSection
   const [error, setError] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [q, setQ] = useState("");
+  const [debouncedQ, setDebouncedQ] = useState("");
+
+  useEffect(() => {
+    const id = setTimeout(() => setDebouncedQ(q.trim()), 300);
+    return () => clearTimeout(id);
+  }, [q]);
 
   useEffect(() => {
     let cancelled = false;
     setError(null);
     setOrders(null);
-    adminOrders({ status: tab === "All" ? undefined : tab, per_page: 100 })
+    adminOrders({ status: tab === "All" ? undefined : tab, q: debouncedQ || undefined, per_page: 100 })
       .then((res) => {
         if (cancelled) return;
         setOrders(res.data);
@@ -56,7 +63,7 @@ export function OrdersSection({ tab, onTabChange, sel, onSelect }: OrdersSection
       cancelled = true;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [tab]);
+  }, [tab, debouncedQ]);
 
   async function advance(order: OrderRecord, status: OrderStatus) {
     setBusy(true);
@@ -89,12 +96,19 @@ export function OrdersSection({ tab, onTabChange, sel, onSelect }: OrdersSection
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
       <div style={{ background: "#fff", border: `1px solid ${colors.border}` }}>
-        <div style={{ display: "flex", gap: 8, padding: "16px 26px", borderBottom: `1px solid ${colors.borderLight}`, flexWrap: "wrap" }}>
+        <div style={{ display: "flex", gap: 8, padding: "16px 26px", borderBottom: `1px solid ${colors.borderLight}`, flexWrap: "wrap", alignItems: "center" }}>
           {STATUS_TABS.map((t) => (
             <button key={t} onClick={() => onTabChange(t)} style={tabStyle(t === tab)}>
               {t === "All" ? "All" : t}
             </button>
           ))}
+          <input
+            type="search"
+            placeholder="Search order # or customer…"
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            style={{ ...inputStyle, marginLeft: "auto", maxWidth: 240, padding: "10px 14px", fontSize: 13 }}
+          />
         </div>
         <div className="wx-table-scroll">
           <div className="wx-table-min">

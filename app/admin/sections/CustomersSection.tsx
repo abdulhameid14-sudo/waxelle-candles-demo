@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { adminCustomerStats, adminCustomers, formatEgp, type AdminCustomer } from "../../lib/api";
 import { ErrorNote, SkeletonBlock } from "../../storefront/Skeleton";
-import { colors, segmentPill, tabStyle } from "../theme";
+import { colors, inputStyle, segmentPill, tabStyle } from "../theme";
 import type { CustomerSegment } from "../types";
 
 const SEGMENT_TABS: ("All" | CustomerSegment)[] = ["All", "vip", "repeat", "new", "wholesale"];
@@ -17,12 +17,19 @@ export function CustomersSection({ seg, onSegChange }: CustomersSectionProps) {
   const [customers, setCustomers] = useState<AdminCustomer[] | null>(null);
   const [stats, setStats] = useState<{ totalCustomers: number; repeatRate: number; topSpenders: AdminCustomer[] } | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [q, setQ] = useState("");
+  const [debouncedQ, setDebouncedQ] = useState("");
+
+  useEffect(() => {
+    const id = setTimeout(() => setDebouncedQ(q.trim()), 300);
+    return () => clearTimeout(id);
+  }, [q]);
 
   useEffect(() => {
     let cancelled = false;
     setError(null);
     setCustomers(null);
-    Promise.all([adminCustomers({ segment: seg === "All" ? undefined : seg, per_page: 100 }), adminCustomerStats()])
+    Promise.all([adminCustomers({ segment: seg === "All" ? undefined : seg, q: debouncedQ || undefined, per_page: 100 }), adminCustomerStats()])
       .then(([list, s]) => {
         if (cancelled) return;
         setCustomers(list.data);
@@ -34,7 +41,7 @@ export function CustomersSection({ seg, onSegChange }: CustomersSectionProps) {
     return () => {
       cancelled = true;
     };
-  }, [seg]);
+  }, [seg, debouncedQ]);
 
   if (error) return <ErrorNote message={error} />;
 
@@ -50,12 +57,19 @@ export function CustomersSection({ seg, onSegChange }: CustomersSectionProps) {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
       <div style={{ background: "#fff", border: `1px solid ${colors.border}` }}>
-        <div style={{ display: "flex", gap: 8, padding: "16px 26px", borderBottom: `1px solid ${colors.borderLight}`, flexWrap: "wrap" }}>
+        <div style={{ display: "flex", gap: 8, padding: "16px 26px", borderBottom: `1px solid ${colors.borderLight}`, flexWrap: "wrap", alignItems: "center" }}>
           {SEGMENT_TABS.map((t) => (
             <button key={t} onClick={() => onSegChange(t)} style={tabStyle(t === seg)}>
               {t === "All" ? "All" : t}
             </button>
           ))}
+          <input
+            type="search"
+            placeholder="Search name or email…"
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            style={{ ...inputStyle, marginLeft: "auto", maxWidth: 240, padding: "10px 14px", fontSize: 13 }}
+          />
         </div>
         <div className="wx-table-scroll">
           <div className="wx-table-min">
