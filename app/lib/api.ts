@@ -165,6 +165,9 @@ export interface OrderRecord {
 
 // ---------- Public: collections / products / reviews ----------
 
+export const getPublicSettings = () =>
+  apiFetch<Envelope<{ contactEmail: string; studioAddress: string }>>("/api/settings/public").then((r) => r.data);
+
 export const getCollections = () => apiFetch<Envelope<Collection[]>>("/api/collections").then((r) => r.data);
 export const getCollection = (slug: string) => apiFetch<Envelope<Collection>>(`/api/collections/${slug}`).then((r) => r.data);
 

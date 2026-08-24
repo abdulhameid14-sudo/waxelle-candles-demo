@@ -9,6 +9,12 @@ export async function getSettings() {
   return settings;
 }
 
+/** Public-safe subset for the storefront — never the operational toggles/fees. */
+export async function getPublicSettings() {
+  const settings = await getSettings();
+  return { contactEmail: settings.contactEmail, studioAddress: settings.studioAddress };
+}
+
 export async function updateSettings(adminUserId: string, input: Prisma.SettingsUpdateInput) {
   const before = await getSettings();
   const settings = await prisma.settings.update({ where: { id: 1 }, data: input });

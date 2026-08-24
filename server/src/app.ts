@@ -20,7 +20,7 @@ import { registerDiscountsRoutes } from "./modules/discounts/routes.js";
 import { registerEnquiriesRoutes, registerEnquiriesAdminRoutes } from "./modules/enquiries/routes.js";
 import { registerQuizRoutes } from "./modules/quiz/routes.js";
 import { registerNewsletterRoutes } from "./modules/newsletter/routes.js";
-import { registerSettingsRoutes } from "./modules/settings/routes.js";
+import { registerSettingsPublicRoutes, registerSettingsRoutes } from "./modules/settings/routes.js";
 import { registerOrdersRoutes, registerOrdersAdminRoutes } from "./modules/orders/routes.js";
 
 export async function buildApp() {
@@ -102,6 +102,7 @@ export async function buildApp() {
       registerEnquiriesRoutes(api);
       registerQuizRoutes(api);
       registerNewsletterRoutes(api);
+      registerSettingsPublicRoutes(api);
 
       await api.register(
         async (admin) => {

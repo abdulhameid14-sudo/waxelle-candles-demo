@@ -1,9 +1,15 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
-import { submitEnquiry } from "../lib/api";
+import { useEffect, useState, type FormEvent } from "react";
+import { getPublicSettings, submitEnquiry } from "../lib/api";
 import { CoverImage } from "./CoverImage";
 import { colors, inputStyle, sans, serif } from "./theme";
+
+// Studio address/contact email come from Admin Settings so an edit there
+// actually shows up here — everything else on this card (Instagram handle,
+// WhatsApp number, opening hours) has no corresponding settings field yet,
+// so stays as-is rather than inventing new schema for this fix.
+const FALLBACK_STUDIO_ADDRESS = "Sheikh Zayed, Giza — visits by appointment";
 
 const IG_TILES = [
   { category: "coconut", alt: "Coconut shell candle" },
@@ -19,6 +25,13 @@ export function Contact() {
   const [message, setMessage] = useState("");
   const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
   const [error, setError] = useState<string | null>(null);
+  const [settings, setSettings] = useState<{ contactEmail: string; studioAddress: string } | null>(null);
+
+  useEffect(() => {
+    getPublicSettings()
+      .then(setSettings)
+      .catch(() => {}); // keep the static fallback address below if this fails
+  }, []);
 
   const occasionValue = () => {
     const key = occasion.trim().toLowerCase();
@@ -120,10 +133,16 @@ export function Contact() {
               Studio
             </div>
             <div style={{ fontSize: 15, lineHeight: 1.8, color: colors.textBody, marginTop: 8, fontFamily: sans }}>
-              Sheikh Zayed, Giza — visits by appointment
+              {settings?.studioAddress ?? FALLBACK_STUDIO_ADDRESS}
               <br />
               Sat – Thu, 11:00 – 19:00
             </div>
+          </div>
+          <div>
+            <div style={{ fontSize: 11, letterSpacing: ".24em", textTransform: "uppercase", color: colors.goldText, fontFamily: sans }}>
+              Email
+            </div>
+            <div style={{ fontFamily: serif, fontSize: 28, marginTop: 6 }}>{settings?.contactEmail ?? "hello@waxelle.com"}</div>
           </div>
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, marginTop: 6 }}>
             {IG_TILES.map((t) => (

@@ -2,7 +2,7 @@ import type { FastifyInstance } from "fastify";
 import type { ZodTypeProvider } from "fastify-type-provider-zod";
 import { z } from "zod";
 import { requireAdmin } from "../../shared/guard.js";
-import { getSettings, updateSettings } from "./service.js";
+import { getPublicSettings, getSettings, updateSettings } from "./service.js";
 
 const settingsInput = z.object({
   storeName: z.string().optional(),
@@ -22,6 +22,14 @@ const settingsInput = z.object({
   codFee: z.number().int().nonnegative().optional(),
   lowStockThreshold: z.number().int().nonnegative().optional(),
 });
+
+/** Unauthenticated — mount this in the public route block, not behind requireAdmin. */
+export function registerSettingsPublicRoutes(app: FastifyInstance) {
+  app.get("/settings/public", async () => {
+    const settings = await getPublicSettings();
+    return { data: settings };
+  });
+}
 
 export function registerSettingsRoutes(app: FastifyInstance) {
   const api = app.withTypeProvider<ZodTypeProvider>();
