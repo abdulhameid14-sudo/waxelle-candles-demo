@@ -77,7 +77,13 @@ export function registerOrdersRoutes(app: FastifyInstance) {
 
   api.get(
     "/orders/:orderNumber",
-    { schema: { params: z.object({ orderNumber: z.string() }), querystring: z.object({ phone: z.string() }) } },
+    {
+      // Order numbers are sequential/guessable; without a tight per-route
+      // limit this endpoint is brute-forceable for the phone number at the
+      // shared global rate (300 req/min) instead of a login-like budget.
+      config: { rateLimit: { max: 10, timeWindow: "10 minutes" } },
+      schema: { params: z.object({ orderNumber: z.string() }), querystring: z.object({ phone: z.string() }) },
+    },
     async (request) => {
       const order = await getPublicOrder(request.params.orderNumber, request.query.phone);
       return { data: order };
