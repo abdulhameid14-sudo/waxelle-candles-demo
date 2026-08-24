@@ -24,7 +24,7 @@ export function ProductPageClient({ product }: { product: ProductDetail }) {
       <Header />
 
       <div className="wx-section" style={{ padding: "40px 56px 0", fontSize: 12, color: colors.textMuted, fontFamily: sans }}>
-        <Link href="/#shop" style={{ color: colors.textMuted }}>
+        <Link href="/#shop" style={{ display: "inline-block", padding: "12px 2px", margin: "-12px 0", color: colors.textMuted }}>
           Shop
         </Link>{" "}
         / {product.name}

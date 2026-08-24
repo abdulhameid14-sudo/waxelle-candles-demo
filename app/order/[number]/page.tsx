@@ -113,7 +113,7 @@ export default function OrderConfirmationPage({ params }: { params: Promise<{ nu
               )}
             </div>
 
-            <Link href="/#shop" style={{ display: "inline-block", marginTop: 34, fontSize: 12, letterSpacing: ".2em", textTransform: "uppercase", color: colors.goldText, fontFamily: sans }}>
+            <Link href="/#shop" style={{ display: "inline-block", padding: "12px 2px", margin: "22px 0 -12px", fontSize: 12, letterSpacing: ".2em", textTransform: "uppercase", color: colors.goldText, fontFamily: sans }}>
               Continue shopping →
             </Link>
           </>

@@ -21,7 +21,7 @@ export default function CartPage() {
       <section className="wx-section" style={{ padding: "56px 56px 100px", maxWidth: 1100, margin: "0 auto" }}>
         <h1 style={{ margin: "0 0 8px", fontFamily: serif, fontWeight: 300, fontSize: "clamp(32px, 6vw, 44px)" }}>Your cart</h1>
         <p style={{ margin: "0 0 40px", fontSize: 13, color: colors.textMuted, fontFamily: sans }}>
-          <Link href="/#shop" style={{ color: colors.textMuted }}>
+          <Link href="/#shop" style={{ display: "inline-block", padding: "12px 2px", margin: "-12px 0", color: colors.textMuted }}>
             ← Continue shopping
           </Link>
         </p>
