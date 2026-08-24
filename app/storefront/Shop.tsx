@@ -82,7 +82,7 @@ export function Shop() {
 
       <div style={{ display: "flex", gap: 10, flexWrap: "wrap", margin: "26px 0 34px" }}>
         {CATEGORIES.map((c) => (
-          <button key={c.label} onClick={() => setCat(c.label)} style={chipStyle(c.label === cat)}>
+          <button key={c.label} onClick={() => setCat(c.label)} aria-pressed={c.label === cat} style={chipStyle(c.label === cat)}>
             {c.label}
           </button>
         ))}

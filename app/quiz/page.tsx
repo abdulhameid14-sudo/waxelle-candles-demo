@@ -60,7 +60,7 @@ export default function QuizPage() {
               <div style={{ fontFamily: serif, fontSize: 22, marginBottom: 16 }}>What kind of scent pulls you in?</div>
               <div className="wx-grid-2-1" style={{ display: "grid", gridTemplateColumns: "repeat(2,1fr)", gap: 12 }}>
                 {SCENT_OPTIONS.map((o) => (
-                  <button key={o.value} onClick={() => setScent(o.value)} style={{ ...chipStyle(scent === o.value), textAlign: "left", padding: "16px 20px" }}>
+                  <button key={o.value} onClick={() => setScent(o.value)} aria-pressed={scent === o.value} style={{ ...chipStyle(scent === o.value), textAlign: "left", padding: "16px 20px" }}>
                     <div>{o.label}</div>
                     {/* opacity:0.75 previously dimmed this below AA contrast against its
                         inherited color in both button states — drop the opacity instead
@@ -75,7 +75,7 @@ export default function QuizPage() {
               <div style={{ fontFamily: serif, fontSize: 22, marginBottom: 16 }}>Who is this for?</div>
               <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
                 {OCCASION_OPTIONS.map((o) => (
-                  <button key={o.value} onClick={() => setOccasion(o.value)} style={chipStyle(occasion === o.value)}>
+                  <button key={o.value} onClick={() => setOccasion(o.value)} aria-pressed={occasion === o.value} style={chipStyle(occasion === o.value)}>
                     {o.label}
                   </button>
                 ))}

@@ -109,6 +109,7 @@ export default function CheckoutPage() {
                   key={m}
                   type="button"
                   onClick={() => setPaymentMethod(m)}
+                  aria-pressed={m === paymentMethod}
                   style={{
                     flex: 1,
                     minHeight: 44,

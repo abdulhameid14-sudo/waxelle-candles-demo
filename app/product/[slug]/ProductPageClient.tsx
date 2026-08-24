@@ -61,7 +61,7 @@ export function ProductPageClient({ product }: { product: ProductDetail }) {
           {product.variants.length > 0 && (
             <div style={{ display: "flex", gap: 10, marginTop: 24 }}>
               {product.variants.map((v) => (
-                <button key={v.id} onClick={() => setVariantId(v.id)} style={chipStyle(v.id === variantId)}>
+                <button key={v.id} onClick={() => setVariantId(v.id)} aria-pressed={v.id === variantId} style={chipStyle(v.id === variantId)}>
                   {v.name}
                 </button>
               ))}
