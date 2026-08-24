@@ -30,7 +30,7 @@ export default function AdminLoginPage() {
     <div style={{ minHeight: "100vh", display: "grid", placeItems: "center", background: colors.bg, fontFamily: "Arial, Helvetica, sans-serif", padding: 20 }}>
       <form onSubmit={onSubmit} style={{ width: "min(360px, 100%)", display: "flex", flexDirection: "column", gap: 16, padding: "clamp(24px, 6vw, 40px)", background: "#fff", border: `1px solid ${colors.border}` }}>
         <div>
-          <div style={{ fontSize: 22, color: colors.ink }}>Waxelle Admin</div>
+          <h1 style={{ margin: 0, fontSize: 22, fontWeight: 400, color: colors.ink }}>Waxelle Admin</h1>
           <div style={{ fontSize: 12, color: colors.textMuted2, marginTop: 4 }}>Sign in to manage the studio.</div>
         </div>
         <input required type="email" placeholder="Email" value={email} onChange={(e) => setEmail(e.target.value)} style={inputStyle} />
