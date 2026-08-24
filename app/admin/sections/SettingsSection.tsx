@@ -133,7 +133,9 @@ export function SettingsSection() {
                   <span style={{ fontSize: 12, color: colors.textMuted2, lineHeight: 1.6 }}>{t.note}</span>
                 </div>
                 <span
-                  role="button"
+                  role="switch"
+                  aria-checked={on}
+                  aria-label={t.label}
                   tabIndex={0}
                   onClick={() => !busy && save({ [t.key]: !on } as Partial<AdminSettings>, t.key)}
                   onKeyDown={(e) => e.key === "Enter" && !busy && save({ [t.key]: !on } as Partial<AdminSettings>, t.key)}

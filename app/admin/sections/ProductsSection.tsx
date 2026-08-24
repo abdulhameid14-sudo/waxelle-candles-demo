@@ -125,7 +125,9 @@ export function ProductsSection() {
                   }}
                 />
                 <span
-                  role="button"
+                  role="switch"
+                  aria-checked={p.isLive}
+                  aria-label={`${p.name} live`}
                   tabIndex={0}
                   onClick={() => toggleLive(p)}
                   onKeyDown={(e) => e.key === "Enter" && toggleLive(p)}
