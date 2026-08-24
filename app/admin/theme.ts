@@ -82,7 +82,10 @@ export const statusPill: Record<string, CSSProperties> = {
   packed: { ...pillBase, background: colors.purpleBg, color: colors.purple },
   shipped: { ...pillBase, background: colors.purpleBg, color: colors.purple },
   delivered: { ...pillBase, background: colors.greenBg, color: colors.green },
-  cancelled: { ...pillBase, background: colors.borderLight, color: colors.textMuted2 },
+  // textMuted2 is tuned to pass AA against colors.bg (4.55:1) but fails
+  // against this pill's lighter borderLight background (4.17:1) — use
+  // textBody here instead, which clears borderLight comfortably (7.54:1).
+  cancelled: { ...pillBase, background: colors.borderLight, color: colors.textBody },
   refunded: { ...pillBase, background: colors.borderLight, color: colors.red },
 };
 
@@ -95,7 +98,7 @@ export const segmentPill: Record<string, CSSProperties> = {
 
 export const codePill: Record<string, CSSProperties> = {
   active: { ...pillBase, background: colors.greenBg, color: colors.green },
-  expired: { ...pillBase, background: colors.borderLight, color: colors.textMuted2 },
-  disabled: { ...pillBase, background: colors.borderLight, color: colors.textMuted2 },
+  expired: { ...pillBase, background: colors.borderLight, color: colors.textBody },
+  disabled: { ...pillBase, background: colors.borderLight, color: colors.textBody },
   scheduled: { ...pillBase, background: colors.amberBg, color: colors.amber },
 };

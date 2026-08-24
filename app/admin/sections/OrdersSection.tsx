@@ -150,7 +150,7 @@ export function OrdersSection({ tab, onTabChange, sel, onSelect }: OrdersSection
                   background: index === sel ? "#F4EFE4" : "transparent",
                 }}
               >
-                <span style={{ color: colors.textMuted2 }}>{o.orderNumber}</span>
+                <span style={{ color: colors.textBody }}>{o.orderNumber}</span>
                 <span>{o.customerName}</span>
                 <span style={{ fontSize: 13, color: colors.textBody }}>{o.city}</span>
                 <span>{formatEgp(o.total)}</span>
