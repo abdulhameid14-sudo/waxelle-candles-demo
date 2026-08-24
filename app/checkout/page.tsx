@@ -73,7 +73,10 @@ export default function CheckoutPage() {
     return (
       <div className={fonts} style={{ background: colors.bg, color: colors.ink, fontFamily: sans }}>
         <Header />
-        <div className="wx-section" style={{ padding: "80px 56px", textAlign: "center", fontFamily: sans, color: colors.textMuted }}>Your cart is empty.</div>
+        <div className="wx-section" style={{ padding: "80px 56px", textAlign: "center", fontFamily: sans, color: colors.textMuted }}>
+          <h1 style={{ margin: "0 0 12px", fontFamily: serif, fontWeight: 300, fontSize: "clamp(28px, 5vw, 36px)", color: colors.ink }}>Checkout</h1>
+          Your cart is empty.
+        </div>
         <Footer />
       </div>
     );

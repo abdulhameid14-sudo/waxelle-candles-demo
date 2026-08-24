@@ -42,7 +42,7 @@ export function Header({ page, adminName, onSignOut, onToggleSidebar }: HeaderPr
           ☰
         </button>
         <div>
-          <div style={{ fontFamily: font, fontSize: 28, lineHeight: 1.1 }}>{page}</div>
+          <h1 style={{ margin: 0, fontFamily: font, fontSize: 28, lineHeight: 1.1, fontWeight: 400 }}>{page}</h1>
           <div style={{ fontSize: 12, color: colors.textMuted, letterSpacing: ".06em", marginTop: 2 }}>{SUBS[page]}</div>
         </div>
       </div>
