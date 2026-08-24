@@ -41,7 +41,7 @@ export function registerProductsRoutes(app: FastifyInstance) {
 
   api.get(
     "/products",
-    { schema: { querystring: z.object({ category: z.string().optional(), sort: sort.optional(), page: z.string().optional(), per_page: z.string().optional() }) } },
+    { schema: { querystring: z.object({ category: category.optional(), sort: sort.optional(), page: z.string().optional(), per_page: z.string().optional() }) } },
     async (request) => {
       const pagination = parsePagination(request.query);
       const { rows, total } = await listPublicProducts({ category: request.query.category, sort: request.query.sort, pagination });
