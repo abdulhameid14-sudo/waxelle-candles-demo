@@ -15,7 +15,7 @@ export function registerAdminAuthRoutes(app: FastifyInstance) {
       schema: { body: z.object({ email: z.string().email(), password: z.string().min(1) }) },
     },
     async (request, reply) => {
-      const result = await attemptLogin(request.body.email, request.body.password);
+      const result = await attemptLogin(request.body.email, request.body.password, request.ip);
       if (!result.ok) {
         if (result.reason === "locked") {
           throw new ApiError(423, "locked", "Too many failed attempts — try again in 15 minutes.");

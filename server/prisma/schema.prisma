@@ -17,6 +17,11 @@ model AdminUser {
   email               String     @unique
   passwordHash        String
   name                String?
+  // No longer read/written by the login-lockout logic (moved to an
+  // in-memory, per-(ip,email) tracker in shared/auth.ts — see the comment
+  // there) — left in the schema rather than migrating them out for a
+  // Low-severity fix. Safe to remove in a future migration if nothing
+  // else starts using them.
   failedLoginAttempts Int        @default(0)
   lockedUntil         DateTime?
   createdAt           DateTime   @default(now())
@@ -53,8 +58,8 @@ enum ProductBadge {
 }
 
 model Product {
-  id             String            @id @default(cuid())
-  slug           String            @unique
+  id             String              @id @default(cuid())
+  slug           String              @unique
   name           String
   category       ProductCategory
   price          Int
@@ -62,15 +67,15 @@ model Product {
   scentNotes     String
   description    String
   burnTimeHours  Int?
-  stock          Int               @default(0)
-  isLive         Boolean           @default(true)
+  stock          Int                 @default(0)
+  isLive         Boolean             @default(true)
   badge          ProductBadge?
-  sortWeight     Int               @default(0)
-  ratingAverage  Float             @default(0)
-  ratingCount    Int               @default(0)
+  sortWeight     Int                 @default(0)
+  ratingAverage  Float               @default(0)
+  ratingCount    Int                 @default(0)
   deletedAt      DateTime?
-  createdAt      DateTime          @default(now())
-  updatedAt      DateTime          @updatedAt
+  createdAt      DateTime            @default(now())
+  updatedAt      DateTime            @updatedAt
   images         ProductImage[]
   variants       ProductVariant[]
   collections    CollectionProduct[]
@@ -165,11 +170,11 @@ enum PaymentStatus {
 }
 
 model Order {
-  id            String        @id @default(cuid())
-  seq           Int           @default(autoincrement())
-  orderNumber   String        @unique
-  customerId    String?
-  customer      Customer?     @relation(fields: [customerId], references: [id])
+  id          String    @id @default(cuid())
+  seq         Int       @default(autoincrement())
+  orderNumber String    @unique
+  customerId  String?
+  customer    Customer? @relation(fields: [customerId], references: [id])
 
   // Snapshot at time of order — never live-joined, address history must not mutate.
   customerName  String
@@ -180,23 +185,23 @@ model Order {
   governorate   String
 
   subtotal      Int
-  discountTotal Int           @default(0)
+  discountTotal Int @default(0)
   shippingTotal Int
-  codFee        Int           @default(0)
+  codFee        Int @default(0)
   total         Int
 
   status        OrderStatus   @default(pending)
   paymentMethod PaymentMethod
   paymentStatus PaymentStatus @default(unpaid)
 
-  giftNote      String?
-  isGift        Boolean       @default(false)
-  discountCode  String?
+  giftNote     String?
+  isGift       Boolean @default(false)
+  discountCode String?
 
   estimatedShipDate       DateTime?
   estimatedDeliveryWindow String?
 
-  idempotencyKey String?      @unique
+  idempotencyKey String? @unique
 
   packedAt    DateTime?
   shippedAt   DateTime?

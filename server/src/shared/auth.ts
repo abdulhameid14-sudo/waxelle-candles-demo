@@ -9,6 +9,25 @@ const LOCKOUT_MS = 15 * 60 * 1000;
 
 export const SESSION_COOKIE_NAME = SESSION_COOKIE;
 
+/**
+ * Lockout is keyed by (ip, email), not email alone — the old
+ * AdminUser.failedLoginAttempts/lockedUntil columns locked the *account*
+ * regardless of who was failing, so two legitimate admins behind the same
+ * office NAT/VPN (or, worse, an attacker hammering from one IP) could lock
+ * every admin out of the account. In-memory rather than a DB table: no
+ * schema migration for a Low-severity fix, and losing this state on a
+ * restart is an acceptable trade-off for a lockout mechanism. Caveat: this
+ * only holds correctly with a single backend process — if this ever runs
+ * as more than one instance behind a load balancer, this needs to move to
+ * a shared store (Redis, or a DB table) or each instance tracks its own
+ * lockouts independently.
+ */
+const loginAttempts = new Map<string, { attempts: number; lockedUntil: number | null }>();
+
+function lockoutKey(ip: string, email: string): string {
+  return `${ip}::${email.toLowerCase()}`;
+}
+
 export async function hashPassword(password: string): Promise<string> {
   return argon2.hash(password);
 }
@@ -17,26 +36,26 @@ export async function verifyPassword(hash: string, password: string): Promise<bo
   return argon2.verify(hash, password);
 }
 
-export async function attemptLogin(email: string, password: string) {
-  const user = await prisma.adminUser.findUnique({ where: { email: email.toLowerCase() } });
-  if (!user) return { ok: false as const, reason: "invalid_credentials" as const };
+export async function attemptLogin(email: string, password: string, ip: string) {
+  const key = lockoutKey(ip, email);
+  const state = loginAttempts.get(key);
 
-  if (user.lockedUntil && user.lockedUntil.getTime() > Date.now()) {
+  if (state?.lockedUntil && state.lockedUntil > Date.now()) {
     return { ok: false as const, reason: "locked" as const };
   }
 
+  const user = await prisma.adminUser.findUnique({ where: { email: email.toLowerCase() } });
+  if (!user) return { ok: false as const, reason: "invalid_credentials" as const };
+
   const valid = await verifyPassword(user.passwordHash, password);
   if (!valid) {
-    const attempts = user.failedLoginAttempts + 1;
-    const lockedUntil = attempts >= MAX_FAILED_ATTEMPTS ? new Date(Date.now() + LOCKOUT_MS) : null;
-    await prisma.adminUser.update({
-      where: { id: user.id },
-      data: { failedLoginAttempts: attempts, lockedUntil },
-    });
+    const attempts = (state?.attempts ?? 0) + 1;
+    const lockedUntil = attempts >= MAX_FAILED_ATTEMPTS ? Date.now() + LOCKOUT_MS : null;
+    loginAttempts.set(key, { attempts, lockedUntil });
     return { ok: false as const, reason: lockedUntil ? ("locked" as const) : ("invalid_credentials" as const) };
   }
 
-  await prisma.adminUser.update({ where: { id: user.id }, data: { failedLoginAttempts: 0, lockedUntil: null } });
+  loginAttempts.delete(key);
 
   const token = nanoid(48);
   await prisma.session.create({
