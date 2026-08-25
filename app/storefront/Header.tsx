@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useCart } from "../lib/cart";
 import { colors, sans, serif } from "./theme";
 
@@ -19,6 +19,7 @@ export function Header() {
   const { count } = useCart();
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const menuToggleRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 90);
@@ -30,7 +31,10 @@ export function Header() {
   useEffect(() => {
     if (!menuOpen) return;
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setMenuOpen(false);
+      if (e.key === "Escape") {
+        setMenuOpen(false);
+        menuToggleRef.current?.focus();
+      }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
@@ -88,6 +92,8 @@ export function Header() {
         <Link
           href="/#shop"
           className="wx-header-cta"
+          tabIndex={scrolled ? undefined : -1}
+          aria-hidden={!scrolled}
           style={{
             padding: "11px 22px",
             background: colors.ink,
@@ -131,6 +137,7 @@ export function Header() {
           </span>
         </Link>
         <button
+          ref={menuToggleRef}
           className="wx-nav-toggle wx-icon-tap"
           aria-label={menuOpen ? "Close menu" : "Open menu"}
           aria-expanded={menuOpen}
