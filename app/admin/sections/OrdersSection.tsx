@@ -136,7 +136,16 @@ export function OrdersSection({ tab, onTabChange, sel, onSelect }: OrdersSection
             {orders.map((o, index) => (
               <div
                 key={o.id}
+                role="button"
+                tabIndex={0}
+                aria-pressed={index === sel}
                 onClick={() => onSelect(index)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    onSelect(index);
+                  }
+                }}
                 style={{
                   display: "grid",
                   gridTemplateColumns: "130px 2.2fr 1fr 140px 160px",
