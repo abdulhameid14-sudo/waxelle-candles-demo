@@ -35,7 +35,16 @@ export async function buildApp() {
   await app.register(rateLimit, { global: true, max: 300, timeWindow: "1 minute" });
 
   const uploadsDir = process.env.UPLOADS_DIR ?? "./uploads";
-  await app.register(fastifyStatic, { root: path.resolve(uploadsDir), prefix: "/uploads/" });
+  await app.register(fastifyStatic, {
+    root: path.resolve(uploadsDir),
+    prefix: "/uploads/",
+    // Content type is trusted from the uploader's declared MIME at upload
+    // time (validated against an allowlist, not the file's actual bytes —
+    // see storage.ts) — nosniff stops a browser from re-interpreting a
+    // served file as something other than its declared type based on its
+    // content, closing the content-sniffing half of that gap.
+    setHeaders: (res) => res.setHeader("X-Content-Type-Options", "nosniff"),
+  });
 
   app.setErrorHandler((error: FastifyError | ApiError, request, reply) => {
     if (error instanceof ApiError) {
