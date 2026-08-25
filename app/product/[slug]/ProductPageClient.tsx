@@ -188,6 +188,8 @@ function ProductReviews({ productId }: { productId: string }) {
                 key={n}
                 type="button"
                 onClick={() => setRating(n)}
+                aria-label={`Rate ${n} star${n === 1 ? "" : "s"}`}
+                aria-pressed={n === rating}
                 style={{ fontSize: 20, minWidth: 44, minHeight: 44, color: n <= rating ? colors.goldText : colors.borderInput, background: "none", border: "none", cursor: "pointer" }}
               >
                 ★
